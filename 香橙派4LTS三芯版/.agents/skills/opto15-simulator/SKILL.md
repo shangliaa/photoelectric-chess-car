@@ -19,3 +19,7 @@ description: 维护光电象棋车 3D 比赛仿真。修改三端控制、通信
 1. 项目根运行 python -B 软件/工具/regression.py。切入 3D比赛仿真平台，运行 python -B sync.py --verify。依赖缺失用 npm ci 和 requirements.txt，临时文件优先 E 盘。检查源码摘要和返回码，发现失败修复后重测。
 2. 涉及界面、通信或模型时检查本机与 file 两种入口。用 python -B server.py --quiet --port 18762 启动独立测试服务，依次运行 node tests/view.cjs、node tests/import.cjs。用 node tests/replay.cjs 核对存档与批量。浏览器测试默认 Windows 本机 Chrome，其他系统调整可执行路径。若全部参数与控制逻辑已变，保留旧档，node tests/match.cjs --online --save 可重生成工程样本，复核分数后更新断言和证据。
 3. 检查工程红白镜像、原配置 CALIBRATE、虚拟 H、仅心跳、断串口、遮挡、轮速限幅、随机不重叠、压线与叠放、终场和加赛。验证范围和未测项据实记录。更新总览、操作说明和对应技能，保持 .agents 与 .trae 两份相同。仅 PC 文件变化无需烧录，板端变化另补上传清单。论文只引用有记录的结果。
+
+## 公网版同步
+
+网页发布目录为 3D比赛仿真平台/网站发布。默认甲队 W288 三端工程，乙队随机。检查 build.cjs 的源文件替换、team-tools.js、samples.cjs 与 extra.html 说明一致，运行 node build.cjs、node test.cjs、python -B archive.py。保留旧包，按 release.json 核对变更。公开发布时仅上传 dist 中的运行资源，重部署后用 python -B verify_public.py https://shangliyuqian-optomech-chess-car.ms.show/ 核对匿名下载，记录提交与测试范围。切勿包含访客队伍文件或凭据。

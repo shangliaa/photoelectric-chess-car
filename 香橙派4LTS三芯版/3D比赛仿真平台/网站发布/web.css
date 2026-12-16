@@ -1,0 +1,31 @@
+header{gap:12px;padding:0 16px}header strong{margin-right:12px}#webEngine{color:var(--lime)}#readme{max-width:min(570px,96vw)}#readme section{padding:9px 18px}#readme p{margin:11px 0}#readme b{color:var(--ink)}#readme a{color:var(--lime);text-decoration:none}#waitEngine{padding:24px}#manual{padding:0 10px}.tools{z-index:2}
+@media(max-width:1280px){#link{display:none}nav{gap:6px}header strong{margin-right:0}header{gap:7px}}
+@media(max-width:1030px){
+ body{min-width:0;min-height:0;height:auto}
+ header{height:auto;min-height:52px;flex-wrap:wrap;padding:8px 11px 0;gap:7px}
+ header strong{font-size:15px}strong svg{width:23px}nav{width:100%;order:5;height:36px}nav button{flex:1;font-size:13px;white-space:nowrap;padding:0 5px}
+ main{display:block}#work,.comms #work{grid-template-rows:clamp(340px,59vw,580px) auto 160px}.comms #work{grid-template-rows:clamp(340px,59vw,580px) auto 230px}
+ #dock{padding:6px 11px 10px}#transport{flex-wrap:wrap;gap:6px}
+ #transport button,#transport select{height:34px}#transport .spacer{min-width:0}
+ #board>div{padding:0 9px;gap:10px}#board #clock{min-width:84px;padding:0 10px;height:48px}
+ #board em{font-size:23px}#clock em{font-size:19px}#board b{max-width:90px;font-size:11px}#scene{inset:52px 0 0}
+ #feed{max-width:400px}aside{border-left:0;border-top:1px solid var(--line)}.pad{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:18px}
+ .pad>*{grid-column:2}.pad>.row:first-child,#feed,#driver{grid-column:1}.pad>.sub:nth-child(4){grid-row:1;border-top:none}.pad>#coords{grid-row:2}.pad>.sub:nth-child(6){grid-row:3}
+ #teams,.grid{gap:10px}dialog{max-width:96vw}#params{grid-template-columns:repeat(2,minmax(0,1fr))}#hint{display:none}
+ #flow{white-space:normal;line-height:1.6}#log{padding:4px 10px}#log>div{grid-template-columns:65px 65px 1fr}#log code,#log time,#log b{font-size:11px}
+}
+@media(max-width:680px){
+ header{justify-content:space-between}header .spacer{display:none}header strong{width:100%;justify-content:center;margin:2px 0}header button{font-size:12px;padding:0 9px;min-height:32px}
+ .tools{flex-direction:row;left:50%;transform:translateX(-50%);top:auto;bottom:4px;padding:1px 5px}
+ .tools hr{height:20px;width:1px;border-left:1px solid var(--line)}
+ #scene{inset:54px 0 36px}#vlabel,#legend{display:none}
+ #board{top:6px}#board>div{gap:5px;padding:0 7px}#board #clock{min-width:72px;padding:0 5px}
+ #work,.comms #work{grid-template-rows:clamp(300px,81vw,440px) auto 140px}.comms #work{grid-template-rows:clamp(300px,81vw,440px) auto 225px}
+ #transport .sep,#transport .spacer{display:none}#transport{justify-content:space-between}#transport #play{min-width:91px}#transport label{margin-left:auto}#transport #seed{width:64px}
+ #replays,#batch{flex:1}#teams,.pad{display:block}#teams article+article{margin-top:15px}#feed{max-width:none}#vision{max-height:none}#driver{overflow-wrap:anywhere}
+ footer{height:auto;font-size:10px;gap:8px;padding:6px}#flow{font-size:11px}#file button{margin:4px}#readme .actions{padding:10px 12px}
+}
+@media(max-width:475px){#transport label{margin-left:0}#transport #speed{margin-right:auto}#transport .sep{display:block;flex-basis:100%;height:0}}
+
+#readme{width:680px;max-width:96vw}#readme p{margin:8px 0 12px;font-size:13px}#readme summary{cursor:pointer;padding:12px 0;color:var(--ink)}#readme details{border-top:1px solid var(--line)}#readme code,#readme pre{color:var(--lime);white-space:pre-wrap;overflow-wrap:anywhere}#readme .heading,#config .heading{position:sticky;top:0;background:var(--bg);z-index:2}
+.samples,.kit,.kitintro{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.kitintro{padding:12px 18px 0;justify-content:space-between;color:#bac8d1}.kit{margin-top:12px;align-items:end}.kit label{flex:1;min-width:150px}.kit select{width:100%;display:block;margin-top:5px}.importNote{margin-top:15px;font-size:12px;color:#bdcbd3}#teams small{overflow-wrap:anywhere}#teams input[type=file]{width:100%;max-width:100%}.samples button,#kitHelp{color:var(--lime);font-size:12px}#config{max-width:min(900px,96vw)}#readme .actions{flex-wrap:wrap}#config .actions{position:sticky;bottom:0;background:var(--bg)}#config .err{position:sticky;bottom:55px;background:var(--bg);padding:6px}
