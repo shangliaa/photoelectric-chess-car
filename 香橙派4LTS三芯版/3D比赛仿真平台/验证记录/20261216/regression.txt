@@ -1,0 +1,11 @@
+blind 0 noise 0 valid 120 pass 120 max mm/deg [0.832 0.04 ]
+blind 0 noise 8 valid 120 pass 120 max mm/deg [2.38  0.102]
+blind 60 noise 8 valid 119 pass 119 max mm/deg [2.936 0.13 ]
+blind 120 noise 8 valid 89 pass 89 max mm/deg [3.392 0.19 ]
+blind 180 noise 8 valid 25 pass 25 max mm/deg [3.258 0.179]
+blind 240 noise 8 valid 4 pass 4 max mm/deg [1.622 0.115]
+ideal trial -1 82 SEARCH  (-887.8107021922463, -1.017001454724297, 180) (-1168.3107021922463, -1.0170014547242625) 1
+ideal trial 1 82 SEARCH  (887.8107021922463, 1.017001454724415, 0) (1168.3107021922463, 1.017001454724415) 1
+label replay: input, decoded, search size/margin only [903, 903, 855]
+PASS radar, geometry, calibration, serial and decision checks
+PASS ESP32 completion, watchdog and stall checks

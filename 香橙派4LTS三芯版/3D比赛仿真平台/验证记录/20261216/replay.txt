@@ -1,0 +1,2 @@
+20s APPROACH    /  TURN 30 Orange Pi　→　UART3　HB ✓　/　SCAN #200　　 →　　 K230　APPROACH　　 ⇄　　 UART1　在线　　 ⇄　　 ESP32-S3　TURN
+batch 完成 · 2 场　W288 平均净胜 0　W144 平均净胜 -6

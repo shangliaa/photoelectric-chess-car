@@ -1,0 +1,15 @@
+[Unit]
+Description=赛题一 香橙派雷达节点 (T-mini Plus -> K230 摘要)
+After=multi-user.target
+
+[Service]
+Type=simple
+# ⚠️ 部署时改为实际路径与用户
+WorkingDirectory=/home/orangepi/opi_lidar
+ExecStart=/usr/bin/python3 /home/orangepi/opi_lidar/main.py
+Restart=always
+RestartSec=3
+User=orangepi
+
+[Install]
+WantedBy=multi-user.target

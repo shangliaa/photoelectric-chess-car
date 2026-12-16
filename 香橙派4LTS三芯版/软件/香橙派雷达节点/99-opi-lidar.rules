@@ -1,0 +1,5 @@
+# 香橙派串口设备固定别名（光电赛雷达节点）
+# 雷达 YDLIDAR T-mini Plus（CP2102 芯片）→ /dev/ttyUSB_lidar
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="ttyUSB_lidar", MODE="0666"
+# K230 调试/摘要链路（CH340 USB-TTL）→ /dev/ttyUSB_k230
+SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="ttyUSB_k230", MODE="0666"

@@ -1,0 +1,9 @@
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 False RECOVERY WALL None
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 True AVOID  None
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 False RECOVERY WALL None
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 True AVOID  None
+PASS wall and obstacle checks

@@ -1,0 +1,15 @@
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 visible ('MOVE', 40) PUSH 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 clipped ('MOVE', 40) PUSH 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 rear ('MOVE', 40) PUSH 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 visible ('MOVE', 40) PUSH 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 clipped ('MOVE', 40) PUSH 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 rear ('MOVE', 40) PUSH 0
+PASS mirrored clipped-target cases

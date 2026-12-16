@@ -1,0 +1,231 @@
+{
+  "R0": [
+    {
+      "seed": 2614,
+      "hash": "92bf0017f4be",
+      "mode": "value",
+      "score": [
+        6,
+        28
+      ],
+      "attempts": 0,
+      "backoffs": 0,
+      "pushSeconds": 4.6,
+      "avoidSeconds": 76.8,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2615,
+      "hash": "92bf0017f4be",
+      "mode": "guard",
+      "score": [
+        9,
+        34
+      ],
+      "attempts": 5,
+      "backoffs": 0,
+      "pushSeconds": 10.4,
+      "avoidSeconds": 1.6,
+      "dropPoints": 6,
+      "drops": [
+        {
+          "t": 58.1,
+          "k": 30,
+          "points": 5,
+          "xy": [
+            -1466.58,
+            -31.59
+          ],
+          "state": "PUSH"
+        },
+        {
+          "t": 80.7,
+          "k": 19,
+          "points": 1,
+          "xy": [
+            -1466.93,
+            -129.2
+          ],
+          "state": "PUSH"
+        }
+      ]
+    },
+    {
+      "seed": 2616,
+      "hash": "92bf0017f4be",
+      "mode": "near",
+      "score": [
+        27,
+        25
+      ],
+      "attempts": 3,
+      "backoffs": 0,
+      "pushSeconds": 4.5,
+      "avoidSeconds": 4.6,
+      "dropPoints": 3,
+      "drops": [
+        {
+          "t": 51.1,
+          "k": 28,
+          "points": 3,
+          "xy": [
+            -1466.5,
+            -149.72
+          ],
+          "state": "PUSH"
+        }
+      ]
+    },
+    {
+      "seed": 2618,
+      "hash": "92bf0017f4be",
+      "mode": "mix",
+      "score": [
+        19,
+        28
+      ],
+      "attempts": 3,
+      "backoffs": 0,
+      "pushSeconds": 2.9,
+      "avoidSeconds": 16.3,
+      "dropPoints": 1,
+      "drops": [
+        {
+          "t": 115.6,
+          "k": 20,
+          "points": 1,
+          "xy": [
+            -1466.6,
+            25.1
+          ],
+          "state": "PUSH"
+        }
+      ]
+    }
+  ],
+  "R1": [
+    {
+      "seed": 2614,
+      "hash": "d22770ac72db",
+      "mode": "value",
+      "score": [
+        21,
+        27
+      ],
+      "attempts": 4,
+      "backoffs": 3,
+      "pushSeconds": 0.2,
+      "avoidSeconds": 3.1,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2615,
+      "hash": "d22770ac72db",
+      "mode": "guard",
+      "score": [
+        16,
+        26
+      ],
+      "attempts": 3,
+      "backoffs": 2,
+      "pushSeconds": 0.3,
+      "avoidSeconds": 10.5,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2616,
+      "hash": "d22770ac72db",
+      "mode": "near",
+      "score": [
+        31,
+        31
+      ],
+      "attempts": 4,
+      "backoffs": 3,
+      "pushSeconds": 0.1,
+      "avoidSeconds": 5.7,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2618,
+      "hash": "d22770ac72db",
+      "mode": "mix",
+      "score": [
+        16,
+        28
+      ],
+      "attempts": 3,
+      "backoffs": 2,
+      "pushSeconds": 0.4,
+      "avoidSeconds": 14.1,
+      "dropPoints": 0,
+      "drops": []
+    }
+  ],
+  "R2": [
+    {
+      "seed": 2614,
+      "hash": "92e483fb0081",
+      "mode": "value",
+      "score": [
+        21,
+        27
+      ],
+      "attempts": 4,
+      "backoffs": 3,
+      "pushSeconds": 0.2,
+      "avoidSeconds": 3.1,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2615,
+      "hash": "92e483fb0081",
+      "mode": "guard",
+      "score": [
+        16,
+        26
+      ],
+      "attempts": 3,
+      "backoffs": 2,
+      "pushSeconds": 0.3,
+      "avoidSeconds": 10.5,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2616,
+      "hash": "92e483fb0081",
+      "mode": "near",
+      "score": [
+        31,
+        31
+      ],
+      "attempts": 4,
+      "backoffs": 3,
+      "pushSeconds": 0.1,
+      "avoidSeconds": 5.7,
+      "dropPoints": 0,
+      "drops": []
+    },
+    {
+      "seed": 2618,
+      "hash": "92e483fb0081",
+      "mode": "mix",
+      "score": [
+        16,
+        28
+      ],
+      "attempts": 3,
+      "backoffs": 2,
+      "pushSeconds": 0.4,
+      "avoidSeconds": 14.1,
+      "dropPoints": 0,
+      "drops": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "optomech-w288",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node build.cjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.17.3",
+    "esbuild": "^0.28.2",
+    "fflate": "^0.8.4",
+    "js-interpreter": "^6.0.2",
+    "playwright-core": "^1.66.0",
+    "three": "^0.171.0"
+  }
+}

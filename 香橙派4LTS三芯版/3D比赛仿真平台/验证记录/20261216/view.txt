@@ -1,0 +1,7 @@
+warning using deprecated parameters for the initialization function; pass a single object instead
+port 正在初始化刚体引擎… READY  
+01:58 APPROACH   X mm-344Y mm-503航向16°定位差30 mm左轮 mm1004右轮 mm1044 00:00.0B / SYSREADY → APPROACH 00:00.0A / SYSREADY → APPROACH 00:00.0SYS便携演示 · 本地近似控制  /  几何投影  /  虚拟标定00:00.0SYS常规赛 · 种子 2615  /  32 枚棋子已布置  /  乙队 回防收子
+warning using deprecated parameters for the initialization function; pass a single object instead
+full 正在初始化刚体引擎… READY  
+01:59 APPROACH    /  MOVE 70 X mm-1276Y mm-792航向9°定位差23 mm左轮 mm36右轮 mm60 00:00.9A / ESPACK,MOVE,200500:00.9A / K230MOVE,70,25,200500:00.9A / ESPDONE,TURN,200400:00.8A / ESPACK,TURN,200400:00.7A / K230TURN,8,24,200400:00.7A / ESPDONE,TURN,200300:00.6A / ESPACK,TURN,200300:00.6A / K230TURN,7,24,200300:00.6A / ESPDONE,TURN,200200:00.5A / ESPACK,TURN,200200:00.4A / K230TURN,-8,24,200200:00.4A / ESPDONE,TURN,200100:00.3A / ESPACK,TURN,200100:00.2A / K230TURN,-15,24,200100:00.2A / SYSPLAN_PUSH → APPROACH 00:00.2A / SYSLOCK → PLAN_PUSH 00:00.1A / SYSSEARCH → LOCK 00:00.1A /
+onnx  00:00.1 ONNX 推理

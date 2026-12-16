@@ -1,0 +1,4 @@
+warning using deprecated parameters for the initialization function; pass a single object instead
+first  Atlas 07 CUSTOM   L　-12.0 %
+second CUSTOM   R　12.0 %
+replay 00:00.1 记录回放

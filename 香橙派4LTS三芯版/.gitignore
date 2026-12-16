@@ -1,0 +1,6 @@
+**/__pycache__/
+*.py[cod]
+**/node_modules/
+**/.env*
+模型训练/yolov8训练/dataset/images/
+!3D比赛仿真平台/验证记录/**/*.log

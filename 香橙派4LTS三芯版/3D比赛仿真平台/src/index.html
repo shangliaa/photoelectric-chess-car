@@ -1,0 +1,38 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="lab" content="__LOCAL_TOKEN__"><link rel="icon" href="data:,"><title>OPTOMECH · 光电象棋对抗仿真</title><style>STYLES</style></head>
+<body><header><strong><svg viewBox="0 0 40 35"><path d="M1 18 11 2H28L23 10H15L10 18 15 26H24L29 18H18L22 12H37L39 18 29 34H10Z"/></svg>OPTOMECH</strong><nav><button id="arena" class="on">现阶段演示</button><button id="bus">现阶段组合通信演示</button></nav><span class="spacer"></span><small id="link">初始化</small><button id="setup" data-i="config">实验配置</button></header>
+<main><section id="work">
+<div id="viewport"><div id="scene"></div>
+<div id="board"><div class="red"><b id="teamName0">甲队</b><em id="score0">00</em></div><div id="clock"><label id="status">准备就绪</label><em id="time">02:00</em></div><div class="blue"><em id="score1">00</em><b id="teamName1">乙队</b></div></div>
+<div class="tools"><button id="orbit" data-i="cube" title="三维总览" class="on"></button><button id="top" data-i="top" title="顶视"></button><button id="follow" data-i="focus" title="跟车"></button><button id="eye" data-i="cam" title="车载相机"></button><hr><button id="trails" class="on" data-i="path" title="轨迹和目标"></button><button id="sensors" data-i="sensor" title="视野示意"></button></div>
+<div id="vlabel">3D &nbsp; / &nbsp; 自由视角</div><div id="legend">3000 × 2000 mm　 ·　网格 100 mm</div>
+<div id="loading">正在初始化刚体引擎…</div></div>
+<div id="dock"><div id="timeline"><span id="elapsed">00:00.0</span><input type="range" id="seek" value="0" min="0" max="1200"><span id="end">02:00</span></div>
+<div id="transport"><button id="play"></button><button id="step" data-i="step" title="单步 100 ms"></button><button id="reset" data-i="reset" title="复位本局"></button><select id="speed" title="目标倍率"><option>0.25×</option><option>0.5×</option><option selected>1×</option><option>2×</option><option>4×</option><option>8×</option></select>
+<span class="sep"></span><label for="seed">种子</label><input id="seed" type="number" min="1" max="2147483647" value="2615"><button id="shuffle" data-i="dice" title="随机开局"></button><span class="spacer"></span><button id="replays" data-i="save">回放 / 导出</button><button id="batch" data-i="batch">批量实验</button></div></div>
+<div id="monitor"><div class="heading"><b id="monitorTitle">事件记录</b><small id="total"></small><span class="spacer"></span><select id="filter"><option>全部通道</option><option>OPI</option><option>K230</option><option>ESP</option><option>SYS</option></select></div><div id="flow"></div><div id="log"></div></div>
+</section>
+<aside><div class="heading"><b>车载遥测</b><span class="spacer"></span><button id="a" class="red on">甲队</button><button id="b" class="blue">乙队</button></div>
+<div class="pad"><div class="row"><b id="vehicle"></b><small id="engine"></small></div>
+<div id="feed"><canvas id="vision" width="640" height="480"></canvas><div id="feedlabel">CAM 01　 ·　640 × 480</div><span id="count"></span></div>
+<div id="driver"></div>
+<div class="row sub">运动状态 <small>CHASSIS</small></div><div id="coords"></div>
+<div class="row sub">双轮输出 <small id="wheel">PWM %</small></div><canvas id="graph" width="600" height="144"></canvas><div class="row mono"><span id="l"></span><span id="r"></span></div>
+<div class="row sub">传感链路 <small id="source"></small></div><div id="health"></div>
+<div id="faultbar"><label>甲队故障注入</label><select id="fault"><option value="">正常</option><option value="hb">仅保留雷达心跳</option><option value="esp">运动串口断开</option><option value="stall">编码器卡滞</option><option value="blind">相机失明</option></select></div>
+</div></aside></main>
+<footer><span id="rev"></span><span class="spacer"></span><span id="hint">左键旋转　右键平移　滚轮缩放　开局可拖动棋子</span><span class="spacer"></span><span id="fps"></span><span>RAPIER　120 Hz</span></footer>
+<dialog id="config"><form id="form"><div class="heading">实验配置<span class="spacer"></span><button type="button" data-close>✕</button></div>
+<section id="teams"></section><div class="grid" id="params">
+<label>甲队视觉<select id="det"><option value="ideal">几何投影 · 虚拟检测</option><option value="onnx">真实 ONNX · 渲染帧</option></select></label>
+<label>标定来源<select id="cal"><option value="virtual">虚拟相机 H</option><option value="strict">工程原配置</option></select></label>
+<label>地面摩擦系数<input id="mu" type="number" min="0.05" max="1" step=".01" value=".38"></label>
+<label>测距扰动 ±mm<input id="noise" type="number" min="0" max="80" value="4"></label>
+<label>串口延迟 ms<input id="delay" type="number" min="0" max="2000" value="0"></label>
+<label>报文丢失 %<input id="loss" type="number" min="0" max="100" value="0"></label>
+<label>IMU 漂移 °/s<input id="drift" type="number" min="-10" max="10" step=".01" value="0"></label>
+<label>画面亮度 %<input id="light" type="number" min="20" max="180" value="100"></label>
+</div>
+<p>仅加载可信的本地文件。队伍包支持 JSON、JS / 受限 Python、GLB / GLTF / STL / OBJ、320 输入的 14 类 ONNX。整车网格仅替换外观。物理参数和接口见使用说明。</p><div class="actions"><button type="button" data-close>取消</button><button class="primary">应用并重新布阵</button></div></form></dialog>
+<dialog id="file"><div class="heading">记录与回放<span class="spacer"></span><button data-close>✕</button></div><section><button id="save">导出本局 JSON</button> <button id="csv">遥测 CSV</button> <button id="live">返回现场</button><p>选择已有的回放文件。回放期间只读，复位可重新开始。</p><input id="load" type="file" accept=".json"></section></dialog>
+<dialog id="experiments"><div class="heading">批量实验<span class="spacer"></span><button data-close>✕</button></div><section><label>连续种子数量　<input type="number" id="runs" value="3" min="1" max="100"></label><p><label><input id="compare" type="checkbox" checked> 甲队 288 / 144 mm 成对比较</label></p><p>从当前种子开始，每场 120 秒常规赛。保留当前感知、故障和对手设置，涵盖平局。开始后将替换当前对局。</p><div id="results"></div><div class="actions"><button id="report">导出 CSV</button><button class="primary" id="startBatch">运行实验</button></div></section></dialog>
+<div id="toast" hidden></div><script>APP_CODE</script></body></html>
