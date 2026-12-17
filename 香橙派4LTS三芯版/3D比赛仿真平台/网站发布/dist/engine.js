@@ -1,4 +1,4 @@
-(()=>{var q={"\u8F6F\u4EF6/K230\u7AEF\u4EE3\u7801\u4E09\u82AF\u7248/config.py":`"""W288. Millimetres. Red/west and white/east must match the lidar node."""
+(()=>{var Y={"\u8F6F\u4EF6/K230\u7AEF\u4EE3\u7801\u4E09\u82AF\u7248/config.py":`"""W288. Millimetres. Red/west and white/east must match the lidar node."""
 MY_COLOR = 'red'
 MATCH_MS = 120000       # \u52A0\u8D5B 60000\u3002\u677F\u8F7D\u8F85\u52A9\u4E0A\u9650\uFF0C\u88C1\u5224\u8BA1\u65F6\u4E3A\u51C6
 RADAR_BAUD = UART_BAUDRATE = 115200
@@ -989,6 +989,11 @@ class DigestLink:
         with self._lock:
             self.frame = (stamp, pose, goal, objects)
 
+    def invalidate(self):
+        """\u4E22\u5F03\u5C1A\u672A\u53D1\u9001\u7684\u626B\u63CF\uFF0C\u4FDD\u7559\u5FC3\u8DF3\u548C\u9012\u589E\u7684\u5E8F\u53F7\u3002"""
+        with self._lock:
+            self.frame = None
+
     def _try_open(self):
         """\u5C1D\u8BD5\u6253\u5F00 K230 \u4E32\u53E3\uFF1B\u6210\u529F\u8FD4\u56DE True\u3002\u5931\u8D25 1 \u6B21/10 \u79D2\u544A\u8B66\uFF0C\u907F\u514D\u5237\u5C4F\u3002"""
         if self.ser is not None:
@@ -1143,7 +1148,7 @@ class TMiniPlus:
 
     def __init__(self, port, baud=230400, hex_dump=False):
         import serial
-        self.ser = serial.Serial(port, baud, timeout=0.05)
+        self.ser = serial.Serial(port, baud, timeout=0.05, write_timeout=0.5)
         self.hex_dump = hex_dump
         self._buf = bytearray()
         self._lock = threading.Lock()
@@ -1174,10 +1179,14 @@ class TMiniPlus:
             if self._thread:
                 self._thread.join(timeout=1.0)
             self.ser.write(CMD_STOP)
-            self.ser.close()
-        except Exception:
-            pass
-        self.mode = 'idle'
+        except OSError:
+            pass  # \u62D4\u51FA\u540E\u53EF\u80FD\u65E0\u6CD5\u53D1\u9001\u505C\u6B62\u6307\u4EE4\uFF0C\u4ECD\u9700\u91CA\u653E\u63CF\u8FF0\u7B26
+        finally:
+            try:
+                self.ser.close()
+            except OSError:
+                pass
+            self.mode = 'idle'
 
     def latest_scan(self, max_age_s=0.5):
         """\u8FD4\u56DE (scan, age_s)\u3002scan \u4E3A\u6700\u8FD1\u4E00\u5708\u70B9\u4E91\u5217\u8868\uFF0C\u8FC7\u671F\u8FD4\u56DE (None, age)\u3002"""
@@ -1236,9 +1245,11 @@ def _reader_loop(lidar):
                 if lidar.hex_dump:
                     print('RX:', chunk.hex(' '))
                 _consume(lidar)
-        except Exception as e:  # \u4E32\u53E3\u5F02\u5E38\u4E0D\u81F4\u6B7B\uFF0C\u8BB0\u5F55\u540E\u7EE7\u7EED
-            lidar.error = str(e)
-            time.sleep(0.1)
+        except Exception as e:
+            # \u65E7\u6587\u4EF6\u63CF\u8FF0\u7B26\u65E0\u6CD5\u968F USB \u91CD\u65B0\u679A\u4E3E\u6062\u590D\uFF0C\u901A\u77E5\u4E0A\u5C42\u91CD\u5EFA\u9A71\u52A8\u3002
+            lidar.error = repr(e)
+            lidar.mode = 'error'
+            return
 
 
 def _consume(lidar):
@@ -1404,44 +1415,70 @@ def make_wall_mask(walls, tol_mm=None):
     return mask
 
 
+def run_node(digest):
+    # \u9996\u6B21\u4E0A\u7535\u53EF\u4EE5\u7B49\u5F85\u665A\u63A5\u5165\u7684\u96F7\u8FBE\u3002\u5DF2\u6709\u626B\u63CF\u540E\u518D\u65AD\u7EBF\uFF0C\u671D\u5411\u5148\u9A8C\u4F5C\u5E9F\u3002
+    had_scan = False
+    next_warning = 0.0
+    while True:
+        lidar = None
+        try:
+            try:
+                lidar = TMiniPlus(config.LIDAR_PORT, config.LIDAR_BAUD)
+                lidar.start()
+            except OSError as exc:
+                reason = str(exc)
+            else:
+                tracker = None if had_scan else Tracker()
+                opp_det = OpponentDetector()
+                last_scan_ts = last_status = 0.0
+                last_rx = time.monotonic()
+                log.info('\u96F7\u8FBE\u5DF2\u6253\u5F00 %s\uFF0C\u7B49\u5F85\u65B0\u5708', config.LIDAR_PORT)
+                if tracker is None:
+                    log.warning('\u96F7\u8FBE\u91CD\u8FDE\uFF0C\u4EC5\u6062\u590D\u626B\u63CF\u3002\u56DE\u5230\u5DF2\u77E5\u53D1\u8F66\u671D\u5411\u540E\u91CD\u542F\u670D\u52A1\u4EE5\u6062\u590D\u5B9A\u4F4D')
+                while True:
+                    scan, stamp = lidar.snapshot()
+                    now = time.monotonic()
+                    if lidar.error:
+                        reason = lidar.error
+                        break
+                    if stamp != last_scan_ts and 0 <= now-stamp <= config.SCAN_TTL:
+                        last_scan_ts = last_rx = stamp
+                        if scan:
+                            had_scan = True
+                            walls = extract_walls(scan)
+                            pose = tracker.update(walls, stamp) if tracker else None
+                            goal = goal_in_car_frame(pose)
+                            objects = opp_det.update(scan, make_wall_mask(walls))
+                            if not lidar.error:
+                                digest.publish(stamp, pose, goal, objects)
+                            if now-last_status >= 1:
+                                log.info('walls=%d pose=%s goal=%s objects=%d age=%.3f',
+                                         len(walls), pose, goal, len(objects), time.monotonic()-stamp)
+                                last_status = now
+                    if now-last_rx >= 3.0:
+                        reason = '\u8FDE\u7EED 3 \u79D2\u65E0\u65B0\u5708'
+                        break
+                    time.sleep(0.01)
+        finally:
+            digest.invalidate()
+            if lidar is not None:
+                lidar.stop()
+        now = time.monotonic()
+        if now >= next_warning:
+            log.warning('\u96F7\u8FBE\u672A\u5C31\u7EEA %s\uFF0C1 \u79D2\u540E\u91CD\u8BD5\uFF1A%s', config.LIDAR_PORT, reason)
+            next_warning = now + 10
+        time.sleep(1.0)
+
+
 def main():
-    log.info('\u96F7\u8FBE\u8282\u70B9\u542F\u52A8\uFF08\u804C\u8D23\uFF1A\u5B9A\u4F4D+\u7403\u95E8+\u5BF9\u65B9\u8F66\u907F\u649E\uFF1B\u627E\u5B50\u7531 K230 \u89C6\u89C9\u8D1F\u8D23\uFF09')
-
-    lidar = TMiniPlus(config.LIDAR_PORT, config.LIDAR_BAUD)
-    lidar.start()
-
-    opp_det = OpponentDetector()
-
+    log.info('\u96F7\u8FBE\u8282\u70B9\u542F\u52A8')
     digest = DigestLink()
-
-    tracker = Tracker()
-    last_scan_ts = 0.0
-    last_status = 0.0
     try:
-        while True:
-            scan, stamp = lidar.snapshot()
-            now = time.monotonic()
-            if not scan or stamp == last_scan_ts or now-stamp > config.SCAN_TTL:
-                if now-last_status > 3:
-                    log.warning('\u7B49\u5F85\u65B0\u70B9\u4E91 %s', lidar.error or '')
-                    last_status = now
-                time.sleep(0.01)
-                continue
-            last_scan_ts = stamp
-            walls = extract_walls(scan)
-            pose = tracker.update(walls, stamp)
-            goal = goal_in_car_frame(pose)
-            objects = opp_det.update(scan, make_wall_mask(walls))
-            digest.publish(stamp, pose, goal, objects)
-            if now-last_status >= 1:
-                log.info('walls=%d pose=%s goal=%s objects=%d age=%.3f',
-                         len(walls), pose, goal, len(objects), time.monotonic()-stamp)
-                last_status = now
+        run_node(digest)
     except KeyboardInterrupt:
         log.info('\u7528\u6237\u4E2D\u65AD')
     finally:
         digest.close()
-        lidar.stop()
         log.info('\u5DF2\u9000\u51FA\uFF0C\u5171\u53D1\u9001 %d \u6761\u6458\u8981', digest.tx_count)
 
 
@@ -2686,7 +2723,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from threading import Lock
 from bridge import Car,Yolo,MODEL,ROOT,fingerprint,base64
-from policy import Policy
+from project_policy import Policy
 from pathlib import Path
 
 TOKEN = secrets.token_hex(24)
@@ -2716,9 +2753,112 @@ def route(url,d):
     return [cars[i].step(a) if i in cars else dict(pwm=policies[i](a)) if i in policies and a is not None else None
             for i,a in enumerate(d['data'])]
 
-`};var u=Uint8Array,R=Uint16Array,An=Int32Array,fn=new u([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),cn=new u([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),Mn=new u([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),pn=function(n,e){for(var t=new R(31),r=0;r<31;++r)t[r]=e+=1<<n[r-1];for(var i=new An(t[30]),r=1;r<30;++r)for(var p=t[r];p<t[r+1];++p)i[p]=p-t[r]<<5|r;return{b:t,r:i}},_n=pn(fn,2),dn=_n.b,Tn=_n.r;dn[28]=258,Tn[258]=28;var un=pn(cn,0),Nn=un.b,jn=un.r,K=new R(32768);for(o=0;o<32768;++o)E=(o&43690)>>1|(o&21845)<<1,E=(E&52428)>>2|(E&13107)<<2,E=(E&61680)>>4|(E&3855)<<4,K[o]=((E&65280)>>8|(E&255)<<8)>>1;var E,o,L=(function(n,e,t){for(var r=n.length,i=0,p=new R(e);i<r;++i)n[i]&&++p[n[i]-1];var h=new R(e);for(i=1;i<e;++i)h[i]=h[i-1]+p[i-1]<<1;var c;if(t){c=new R(1<<e);var _=15-e;for(i=0;i<r;++i)if(n[i])for(var l=i<<4|n[i],f=e-n[i],s=h[n[i]-1]++<<f,a=s|(1<<f)-1;s<=a;++s)c[K[s]>>_]=l}else for(c=new R(r),i=0;i<r;++i)n[i]&&(c[i]=K[h[n[i]-1]++]>>15-n[i]);return c}),P=new u(288);for(o=0;o<144;++o)P[o]=8;var o;for(o=144;o<256;++o)P[o]=9;var o;for(o=256;o<280;++o)P[o]=7;var o;for(o=280;o<288;++o)P[o]=8;var o,mn=new u(32);for(o=0;o<32;++o)mn[o]=5;var o;var Sn=L(P,9,1);var Rn=L(mn,5,1),V=function(n){for(var e=n[0],t=1;t<n.length;++t)n[t]>e&&(e=n[t]);return e},y=function(n,e,t){var r=e/8|0;return(n[r]|n[r+1]<<8)>>(e&7)&t},W=function(n,e){var t=e/8|0;return(n[t]|n[t+1]<<8|n[t+2]<<16)>>(e&7)},On=function(n){return(n+7)/8|0},In=function(n,e,t){return(e==null||e<0)&&(e=0),(t==null||t>n.length)&&(t=n.length),new u(n.subarray(e,t))};var Ln=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],x=function(n,e,t){var r=new Error(e||Ln[n]);if(r.code=n,Error.captureStackTrace&&Error.captureStackTrace(r,x),!t)throw r;return r},Pn=function(n,e,t,r){var i=n.length,p=r?r.length:0,h=i*8,c=!t,_=e.i,l=c||_!=2,f=e.f||0,s=e.p||0,a=e.b||0,d=e.l,b=e.d,w=e.m,g=e.n;if(!i||f&&!d)return c?new u(0):t.subarray(0,e.b||0);c&&(t=new u(i*3));var k=function(an){var on=t.length;if(an>on){var ln=new u(Math.max(on*2,an));ln.set(t),t=ln}};do{if(!d){f=y(n,s,1);var U=y(n,s+1,3);if(s+=3,U)if(U==1)d=Sn,b=Rn,w=9,g=5;else if(U==2){var z=y(n,s,31)+257,$=y(n,s+10,15)+4,Q=z+y(n,s+5,31)+1;s+=14;for(var O=new u(Q),H=new u(19),m=0;m<$;++m)H[Mn[m]]=y(n,s+m*3,7);s+=$*3;for(var J=V(H),vn=(1<<J)-1,yn=L(H,J,1),m=0;m<Q;){var nn=yn[y(n,s,vn)];s+=nn&15;var v=nn>>4;if(v<16)O[m++]=v;else{var N=0,D=0;for(v==16?(D=3+y(n,s,3),s+=2,N=O[m-1]):v==17?(D=3+y(n,s,7),s+=3):v==18&&(D=11+y(n,s,127),s+=7);D--;)O[m++]=N}}var en=O.subarray(0,z),A=O.subarray(z);w=V(en),g=V(A),d=L(en,w,1),b=L(A,g,1)}else x(1);else{var v=On(s)+4,F=n[v-4]|n[v-3]<<8,G=v+F;if(G>i){_&&x(0);break}l&&k(a+F),t.set(n.subarray(v,Math.min(G,v+t.length-a)),a),e.b=a+=F,e.p=s=G*8,e.f=f;continue}if(s>h){_&&x(0);break}}l&&k(a+131072);for(var xn=(1<<w)-1,bn=(1<<g)-1,B=s;;B=s){var N=d[W(n,s)&xn],S=N>>4;if(s+=N&15,s>h){_&&x(0);break}if(N||x(2),S<256)t[a++]=S;else if(S==256){B=s,d=null;break}else{var tn=S-254;if(S>264){var m=S-257,I=fn[m];tn=y(n,s,(1<<I)-1)+dn[m],s+=I}var Y=b[W(n,s)&bn],j=Y>>4;Y||x(3),s+=Y&15;var A=Nn[j];if(j>3){var I=cn[j];A+=W(n,s)&(1<<I)-1,s+=I}if(s>h){_&&x(0);break}l&&k(a+131072);var sn=a+tn;if(a<A){var rn=p-A,En=Math.min(A,sn);for(rn+a<0&&x(3);a<En;++a)t[a]=r[rn+a]}for(;a<sn;++a)t[a]=t[a-A]}}e.l=d,e.p=B,e.b=a,e.f=f,d&&(f=1,e.m=w,e.d=b,e.n=g)}while(!f&&(l||a<t.length));return a!=t.length&&c?In(t,0,a):t.subarray(0,a)};var Cn=new u(0);var Dn=function(n){(n[0]!=31||n[1]!=139||n[2]!=8)&&x(6,"invalid gzip data");var e=n[3],t=10;e&4&&(t+=(n[10]|n[11]<<8)+2);for(var r=(e>>3&1)+(e>>4&1);r>0;r-=!n[t++]);return t+(e&2)},kn=function(n){var e=n.length;return(n[e-4]|n[e-3]<<8|n[e-2]<<16|n[e-1]<<24)>>>0};function X(n,e){var t=Dn(n),r=n.length-t-8,i=kn(n);return(r<0||i>r*1032)&&x(6,"invalid gzip data"),Pn(n.subarray(t,-8),{i:2},e&&e.out||new u(i),e&&e.dictionary)}var Un=typeof TextDecoder<"u"&&new TextDecoder,Fn=0;try{Un.decode(Cn,{stream:!0}),Fn=1}catch{}var C=n=>new URL(n,self.location.href).href,M,T,hn,Gn;async function Z(n){let e=await fetch(C(n));if(!e.ok)throw Error("\u65E0\u6CD5\u52A0\u8F7D "+n);return new Uint8Array(await e.arrayBuffer())}function gn(n){return Uint8Array.from(atob(n),e=>e.charCodeAt(0))}async function zn(){importScripts(C("pyodide.js")),M=await self.loadPyodide({indexURL:C("./"),packages:["numpy"]});for(let[n,e]of Object.entries(q)){let t="/opto/"+n;M.FS.mkdirTree(t.slice(0,t.lastIndexOf("/"))),M.FS.writeFile(t,e)}M.runPython(`import sys,types,json
+`,"lab/project_policy.py":`"""Browser only. Interpret an explicit AST subset, never execute imported modules."""\r
+from policy import ast, math, OPS, FUN, Policy as Single\r
+\r
+class Policy:\r
+    def __init__(self,src):\r
+        if isinstance(src,str):\r
+            self.single=Single(src)\r
+            return\r
+        self.single=None\r
+        self.functions={}\r
+        self.alias={}\r
+        self.state={}\r
+        if 'main' not in src: raise ValueError('\u591A\u6587\u4EF6\u5165\u53E3\u9700\u8981 main.py')\r
+        for mod,text in src.items():\r
+            tree=ast.parse(text,filename=mod+'.py')\r
+            if sum(1 for _ in ast.walk(tree))>1500: raise ValueError(mod+'.py \u8FC7\u4E8E\u590D\u6742')\r
+            names=self.alias[mod]={}\r
+            for f in tree.body:\r
+                if isinstance(f,ast.ImportFrom) and not f.level and f.module in (*src,'robot','math'):\r
+                    for a in f.names:\r
+                        if a.name=='*': raise ValueError('\u8BF7\u660E\u786E\u5BFC\u5165\u51FD\u6570\u540D')\r
+                        names[a.asname or a.name]=(f.module,a.name)\r
+                elif isinstance(f,ast.FunctionDef) and not (f.decorator_list or f.args.defaults or f.args.vararg or f.args.kwarg or f.args.kwonlyargs or f.args.posonlyargs):\r
+                    self.functions[mod,f.name]=f\r
+                elif isinstance(f,ast.Assign) and len(f.targets)==1 and isinstance(f.targets[0],ast.Name):\r
+                    value=ast.literal_eval(f.value)\r
+                    if type(value) not in (int,float): raise ValueError('\u6A21\u5757\u5E38\u91CF\u4EC5\u652F\u6301\u6570\u503C')\r
+                    names[f.targets[0].id]=value\r
+                else: raise ValueError(f'{mod}.py:{f.lineno} \u4EC5\u652F\u6301 from \u5BFC\u5165\u3001\u6570\u5B57\u5E38\u91CF\u548C\u51FD\u6570')\r
+        for names in self.alias.values():\r
+            for ref in names.values():\r
+                if isinstance(ref,tuple) and ref not in self.functions and not (ref[0]=='robot' and ref[1] in 'camera lidar pose goal millis motor read write'.split() or ref[0]=='math' and ref[1] in FUN):\r
+                    raise ValueError('\u672A\u77E5\u63A5\u53E3 '+'.'.join(ref))\r
+        if ('main','decide') not in self.functions: raise ValueError('main.py \u7F3A\u5C11 decide(obs)')\r
+\r
+    def __call__(self,obs):\r
+        if self.single: return self.single(obs)\r
+        self.left=5000\r
+        self.obs=obs\r
+        result=self.invoke('main','decide',[obs],0)\r
+        if not isinstance(result,list) or len(result)!=2: raise ValueError('\u9700\u8981\u8FD4\u56DE\u4E24\u4E2A\u8F6E\u901F')\r
+        return result\r
+\r
+    def invoke(self,mod,name,args,depth):\r
+        if depth>12: raise ValueError('\u51FD\u6570\u5D4C\u5957\u8D85\u8FC7 12 \u5C42')\r
+        f=self.functions[mod,name]\r
+        if len(args)!=len(f.args.args): raise ValueError(name+' \u53C2\u6570\u6570\u91CF\u9519\u8BEF')\r
+        env={a.arg:v for a,v in zip(f.args.args,args)}\r
+        names=self.alias[mod]\r
+        def call(key,values):\r
+            target,fn=names.get(key,(mod,key))\r
+            if target=='robot':\r
+                def write(k,v):\r
+                    if not isinstance(k,str) or len(k)>40 or (k not in self.state and len(self.state)>=64): raise ValueError('\u72B6\u6001\u952E\u8D85\u9650')\r
+                    self.state[k]=number(v)\r
+                    return v\r
+                return dict(camera=lambda:self.obs['pieces'],lidar=lambda:self.obs['scan'],\r
+                    pose=lambda:self.obs['pose'],goal=lambda:self.obs['goal'],\r
+                    millis=lambda:round(self.obs['time']*1000),motor=lambda l,r:[number(l),number(r)],\r
+                    read=lambda k:self.state.get(k,0),write=write)[fn](*values)\r
+            if (target,fn) in self.functions: return self.invoke(target,fn,values,depth+1)\r
+            if fn=='len': return len(values[0])\r
+            return number(FUN[fn](*(number(x) for x in values)))\r
+        def val(n):\r
+            self.left-=1\r
+            if self.left<0: raise ValueError("\u8D85\u51FA\u6BCF\u5E27\u8BA1\u7B97\u9884\u7B97")\r
+            if isinstance(n,ast.Constant): return n.value\r
+            if isinstance(n,ast.Name): return env[n.id] if n.id in env else names[n.id]\r
+            if isinstance(n,ast.Subscript): return val(n.value)[val(n.slice)]\r
+            if isinstance(n,ast.UnaryOp) and isinstance(n.op,ast.Not): return not val(n.operand)\r
+            if isinstance(n,ast.IfExp): return val(n.body if val(n.test) else n.orelse)\r
+            if isinstance(n,ast.BoolOp):\r
+                for node in n.values:\r
+                    r = val(node)\r
+                    if bool(r)==isinstance(n.op,ast.Or): break\r
+                return r\r
+            if isinstance(n,ast.Compare) and len(n.ops)==1:\r
+                a,b = val(n.left),val(n.comparators[0])\r
+                if type(a) in (int,float,str,bool,type(None)) and type(b) in (int,float,str,bool,type(None)):\r
+                    return OPS[type(n.ops[0])](a,b)\r
+            if isinstance(n,(ast.List,ast.Tuple)): return [number(val(x)) for x in n.elts]\r
+            if isinstance(n,ast.BinOp):\r
+                return number(OPS[type(n.op)](number(val(n.left)),number(val(n.right))))\r
+            if isinstance(n,ast.UnaryOp) and isinstance(n.op,ast.USub): return -number(val(n.operand))\r
+            if isinstance(n,ast.Call) and isinstance(n.func,ast.Name):\r
+                if n.keywords: raise ValueError("\u4EC5\u652F\u6301\u4F4D\u7F6E\u53C2\u6570")\r
+                return call(n.func.id,[val(x) for x in n.args])\r
+            raise ValueError('\u4E0D\u652F\u6301\u7684\u7B56\u7565\u8868\u8FBE\u5F0F '+type(n).__name__)\r
+        def number(v):\r
+            if type(v) in (float,int) and abs(v)<=1e10: return v\r
+            raise ValueError('\u9700\u8981\u6709\u9650\u6570\u503C')\r
+        def run(body):\r
+            for n in body:\r
+                if isinstance(n,ast.If):\r
+                    r = run(n.body if val(n.test) else n.orelse)\r
+                    if r is not None: return r\r
+                elif isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name):\r
+                    env[n.targets[0].id] = val(n.value)\r
+                elif isinstance(n,ast.Expr) and isinstance(n.value,ast.Call): val(n.value)\r
+                elif isinstance(n,ast.Return):\r
+                    return val(n.value)\r
+                else: raise ValueError('\u53EA\u652F\u6301\u8D4B\u503C\u3001\u6761\u4EF6\u548C\u8FD4\u56DE\u5DE6\u53F3\u8F6E\u767E\u5206\u6BD4')\r
+        return run(f.body)\r
+`};var u=Uint8Array,R=Uint16Array,An=Int32Array,fn=new u([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),cn=new u([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),Mn=new u([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),pn=function(n,e){for(var r=new R(31),i=0;i<31;++i)r[i]=e+=1<<n[i-1];for(var s=new An(r[30]),i=1;i<30;++i)for(var p=r[i];p<r[i+1];++p)s[p]=p-r[i]<<5|i;return{b:r,r:s}},dn=pn(fn,2),_n=dn.b,Nn=dn.r;_n[28]=258,Nn[258]=28;var un=pn(cn,0),Tn=un.b,Vn=un.r,K=new R(32768);for(o=0;o<32768;++o)E=(o&43690)>>1|(o&21845)<<1,E=(E&52428)>>2|(E&13107)<<2,E=(E&61680)>>4|(E&3855)<<4,K[o]=((E&65280)>>8|(E&255)<<8)>>1;var E,o,L=(function(n,e,r){for(var i=n.length,s=0,p=new R(e);s<i;++s)n[s]&&++p[n[s]-1];var g=new R(e);for(s=1;s<e;++s)g[s]=g[s-1]+p[s-1]<<1;var c;if(r){c=new R(1<<e);var d=15-e;for(s=0;s<i;++s)if(n[s])for(var l=s<<4|n[s],f=e-n[s],t=g[n[s]-1]++<<f,a=t|(1<<f)-1;t<=a;++t)c[K[t]>>d]=l}else for(c=new R(i),s=0;s<i;++s)n[s]&&(c[s]=K[g[n[s]-1]++]>>15-n[s]);return c}),P=new u(288);for(o=0;o<144;++o)P[o]=8;var o;for(o=144;o<256;++o)P[o]=9;var o;for(o=256;o<280;++o)P[o]=7;var o;for(o=280;o<288;++o)P[o]=8;var o,mn=new u(32);for(o=0;o<32;++o)mn[o]=5;var o;var Sn=L(P,9,1);var Rn=L(mn,5,1),q=function(n){for(var e=n[0],r=1;r<n.length;++r)n[r]>e&&(e=n[r]);return e},y=function(n,e,r){var i=e/8|0;return(n[i]|n[i+1]<<8)>>(e&7)&r},W=function(n,e){var r=e/8|0;return(n[r]|n[r+1]<<8|n[r+2]<<16)>>(e&7)},On=function(n){return(n+7)/8|0},In=function(n,e,r){return(e==null||e<0)&&(e=0),(r==null||r>n.length)&&(r=n.length),new u(n.subarray(e,r))};var Ln=["unexpected EOF","invalid block type","invalid length/literal","invalid distance","stream finished","no stream handler",,"no callback","invalid UTF-8 data","invalid extra field","date not in range 1980-2099","filename too long","stream finishing","invalid zip data","comment too long"],b=function(n,e,r){var i=new Error(e||Ln[n]);if(i.code=n,Error.captureStackTrace&&Error.captureStackTrace(i,b),!r)throw i;return i},Pn=function(n,e,r,i){var s=n.length,p=i?i.length:0,g=s*8,c=!r,d=e.i,l=c||d!=2,f=e.f||0,t=e.p||0,a=e.b||0,_=e.l,x=e.d,w=e.m,h=e.n;if(!s||f&&!_)return c?new u(0):r.subarray(0,e.b||0);c&&(r=new u(s*3));var k=function(an){var on=r.length;if(an>on){var ln=new u(Math.max(on*2,an));ln.set(r),r=ln}};do{if(!_){f=y(n,t,1);var U=y(n,t+1,3);if(t+=3,U)if(U==1)_=Sn,x=Rn,w=9,h=5;else if(U==2){var z=y(n,t,31)+257,$=y(n,t+10,15)+4,Q=z+y(n,t+5,31)+1;t+=14;for(var O=new u(Q),H=new u(19),m=0;m<$;++m)H[Mn[m]]=y(n,t+m*3,7);t+=$*3;for(var J=q(H),vn=(1<<J)-1,yn=L(H,J,1),m=0;m<Q;){var nn=yn[y(n,t,vn)];t+=nn&15;var v=nn>>4;if(v<16)O[m++]=v;else{var T=0,D=0;for(v==16?(D=3+y(n,t,3),t+=2,T=O[m-1]):v==17?(D=3+y(n,t,7),t+=3):v==18&&(D=11+y(n,t,127),t+=7);D--;)O[m++]=T}}var en=O.subarray(0,z),A=O.subarray(z);w=q(en),h=q(A),_=L(en,w,1),x=L(A,h,1)}else b(1);else{var v=On(t)+4,F=n[v-4]|n[v-3]<<8,G=v+F;if(G>s){d&&b(0);break}l&&k(a+F),r.set(n.subarray(v,Math.min(G,v+r.length-a)),a),e.b=a+=F,e.p=t=G*8,e.f=f;continue}if(t>g){d&&b(0);break}}l&&k(a+131072);for(var bn=(1<<w)-1,xn=(1<<h)-1,B=t;;B=t){var T=_[W(n,t)&bn],S=T>>4;if(t+=T&15,t>g){d&&b(0);break}if(T||b(2),S<256)r[a++]=S;else if(S==256){B=t,_=null;break}else{var rn=S-254;if(S>264){var m=S-257,I=fn[m];rn=y(n,t,(1<<I)-1)+_n[m],t+=I}var j=x[W(n,t)&xn],V=j>>4;j||b(3),t+=j&15;var A=Tn[V];if(V>3){var I=cn[V];A+=W(n,t)&(1<<I)-1,t+=I}if(t>g){d&&b(0);break}l&&k(a+131072);var tn=a+rn;if(a<A){var sn=p-A,En=Math.min(A,tn);for(sn+a<0&&b(3);a<En;++a)r[a]=i[sn+a]}for(;a<tn;++a)r[a]=r[a-A]}}e.l=_,e.p=B,e.b=a,e.f=f,_&&(f=1,e.m=w,e.d=x,e.n=h)}while(!f&&(l||a<r.length));return a!=r.length&&c?In(r,0,a):r.subarray(0,a)};var Cn=new u(0);var Dn=function(n){(n[0]!=31||n[1]!=139||n[2]!=8)&&b(6,"invalid gzip data");var e=n[3],r=10;e&4&&(r+=(n[10]|n[11]<<8)+2);for(var i=(e>>3&1)+(e>>4&1);i>0;i-=!n[r++]);return r+(e&2)},kn=function(n){var e=n.length;return(n[e-4]|n[e-3]<<8|n[e-2]<<16|n[e-1]<<24)>>>0};function X(n,e){var r=Dn(n),i=n.length-r-8,s=kn(n);return(i<0||s>i*1032)&&b(6,"invalid gzip data"),Pn(n.subarray(r,-8),{i:2},e&&e.out||new u(s),e&&e.dictionary)}var Un=typeof TextDecoder<"u"&&new TextDecoder,Fn=0;try{Un.decode(Cn,{stream:!0}),Fn=1}catch{}var C=n=>new URL(n,self.location.href).href,M,N,gn,Gn;async function Z(n){let e=await fetch(C(n));if(!e.ok)throw Error("\u65E0\u6CD5\u52A0\u8F7D "+n);return new Uint8Array(await e.arrayBuffer())}function hn(n){return Uint8Array.from(atob(n),e=>e.charCodeAt(0))}async function zn(){importScripts(C("pyodide.js")),M=await self.loadPyodide({indexURL:C("./"),packages:["numpy"]});for(let[n,e]of Object.entries(Y)){let r="/opto/"+n;M.FS.mkdirTree(r.slice(0,r.lastIndexOf("/"))),M.FS.writeFile(r,e)}M.runPython(`import sys,types,json
 sys.modules["serial"]=types.ModuleType("serial")
 sys.path.insert(0,"/opto/lab")
 import bridge
-bridge.fingerprint=lambda: "92e483fb0081"
-from server import route`)}async function Hn(n){if(T&&hn===n)return;if(!self.ort){importScripts(C("ort.min.js")),self.ort.env.wasm.numThreads=1;let r=X(await Z("inference.bin"));self.ort.env.wasm.wasmPaths={mjs:C("ort-wasm-simd-threaded.mjs"),wasm:URL.createObjectURL(new Blob([r],{type:"application/wasm"}))}}let e=n?gn(n):X(new Uint8Array(await new Blob(await Promise.all([Z("vision.bin"),Z("vision2.bin")])).arrayBuffer())),t=await self.ort.InferenceSession.create(e,{executionProviders:["wasm"]});T&&await T.release(),T=t,hn=n}async function Bn(n){let e=await createImageBitmap(new Blob([gn(n)],{type:"image/jpeg"})),t=new OffscreenCanvas(320,320).getContext("2d");t.fillStyle="#727272",t.fillRect(0,0,320,320),t.drawImage(e,0,40,320,240),e.close();let r=t.getImageData(0,0,320,320).data,i=new Float32Array(3*102400);for(let l=0;l<3;l++)for(let f=0;f<102400;f++)i[l*102400+f]=r[4*f+l]/255;let p=(await T.run({[T.inputNames[0]]:new self.ort.Tensor("float32",i,[1,3,320,320])}))[T.outputNames[0]];if(p.dims.join()!="1,18,2100")throw Error("\u9700\u8981 YOLOv8 320 \u8F93\u5165 14 \u7C7B\u68C0\u6D4B\u6A21\u578B");let h=[],c=[],_=p.data;for(let l=0;l<2100;l++){let f=-1,s=.45;for(let g=0;g<14;g++)_[(g+4)*2100+l]>s&&(s=_[(g+4)*2100+l],f=g);if(f<0)continue;let a=_[l]*2,d=_[2100+l]*2-80,b=_[4200+l],w=_[6300+l];h.push([a-b,d-w,a+b,d+w,s,f])}for(let l of h.sort((f,s)=>s[4]-f[4])){let f=s=>(s[2]-s[0])*(s[3]-s[1]);if(!c.some(s=>{let a=Math.max(0,Math.min(l[2],s[2])-Math.max(l[0],s[0]))*Math.max(0,Math.min(l[3],s[3])-Math.max(l[1],s[1]));return a/(f(l)+f(s)-a)>.45})&&(c.push(l),c.length===50))break}return c.map(([l,f,s,a,d,b])=>[Math.max(0,l),Math.max(0,f),Math.min(640,s),Math.min(480,a),d,b])}self.onmessage=async({data:{id:n,op:e,input:t,onnx:r}})=>{try{if(await(Gn??=zn()),e==="reset"){r&&await Hn(t.teams[0].model);for(let p of t.teams)delete p.model}t.data?.[0]?.img&&(t.data[0].boxes=await Bn(t.data[0].img),delete t.data[0].img),M.globals.set("_data",JSON.stringify(t)),M.globals.set("_op","/"+e);let i=M.runPython("json.dumps(route(_op,json.loads(_data)),allow_nan=False,default=float)");self.postMessage({id:n,result:JSON.parse(i)})}catch(i){self.postMessage({id:n,error:String(i)})}};})();
+bridge.fingerprint=lambda: "e11937f4963e"
+from server import route`)}async function Hn(n){if(N&&gn===n)return;if(!self.ort){importScripts(C("ort.min.js")),self.ort.env.wasm.numThreads=1;let i=X(await Z("inference.bin"));self.ort.env.wasm.wasmPaths={mjs:C("ort-wasm-simd-threaded.mjs"),wasm:URL.createObjectURL(new Blob([i],{type:"application/wasm"}))}}let e=n?hn(n):X(new Uint8Array(await new Blob(await Promise.all([Z("vision.bin"),Z("vision2.bin")])).arrayBuffer())),r=await self.ort.InferenceSession.create(e,{executionProviders:["wasm"]});N&&await N.release(),N=r,gn=n}async function Bn(n){let e=await createImageBitmap(new Blob([hn(n)],{type:"image/jpeg"})),r=new OffscreenCanvas(320,320).getContext("2d");r.fillStyle="#727272",r.fillRect(0,0,320,320),r.drawImage(e,0,40,320,240),e.close();let i=r.getImageData(0,0,320,320).data,s=new Float32Array(3*102400);for(let l=0;l<3;l++)for(let f=0;f<102400;f++)s[l*102400+f]=i[4*f+l]/255;let p=(await N.run({[N.inputNames[0]]:new self.ort.Tensor("float32",s,[1,3,320,320])}))[N.outputNames[0]];if(p.dims.join()!="1,18,2100")throw Error("\u9700\u8981 YOLOv8 320 \u8F93\u5165 14 \u7C7B\u68C0\u6D4B\u6A21\u578B");let g=[],c=[],d=p.data;for(let l=0;l<2100;l++){let f=-1,t=.45;for(let h=0;h<14;h++)d[(h+4)*2100+l]>t&&(t=d[(h+4)*2100+l],f=h);if(f<0)continue;let a=d[l]*2,_=d[2100+l]*2-80,x=d[4200+l],w=d[6300+l];g.push([a-x,_-w,a+x,_+w,t,f])}for(let l of g.sort((f,t)=>t[4]-f[4])){let f=t=>(t[2]-t[0])*(t[3]-t[1]);if(!c.some(t=>{let a=Math.max(0,Math.min(l[2],t[2])-Math.max(l[0],t[0]))*Math.max(0,Math.min(l[3],t[3])-Math.max(l[1],t[1]));return a/(f(l)+f(t)-a)>.45})&&(c.push(l),c.length===50))break}return c.map(([l,f,t,a,_,x])=>[Math.max(0,l),Math.max(0,f),Math.min(640,t),Math.min(480,a),_,x])}self.onmessage=async({data:{id:n,op:e,input:r,onnx:i}})=>{try{if(await(Gn??=zn()),e==="reset"){i&&await Hn(r.teams[0].model);for(let p of r.teams)delete p.model}r.data?.[0]?.img&&(r.data[0].boxes=await Bn(r.data[0].img),delete r.data[0].img),M.globals.set("_data",JSON.stringify(r)),M.globals.set("_op","/"+e);let s=M.runPython("json.dumps(route(_op,json.loads(_data)),allow_nan=False,default=float)");self.postMessage({id:n,result:JSON.parse(s)})}catch(s){self.postMessage({id:n,error:String(s)})}};})();

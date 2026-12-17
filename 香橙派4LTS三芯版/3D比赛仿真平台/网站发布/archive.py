@@ -2,7 +2,7 @@ from pathlib import Path
 import zipfile, json, hashlib
 here = Path(__file__).resolve().parent
 files = sorted((here/'dist').iterdir())
-assert all(p.is_file() and p.suffix in {'.js','.html','.bin','.txt','.whl','.mjs','.json','.wasm','.zip'} for p in files)
+assert all(p.is_file() and p.suffix in {'.pdf','.js','.html','.bin','.txt','.whl','.mjs','.json','.wasm','.zip'} for p in files)
 manifest = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
 out = here/'OPTOMECH-web.zip'
 with zipfile.ZipFile(out, 'w', compression=zipfile.ZIP_DEFLATED) as pack:

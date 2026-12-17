@@ -1,0 +1,18 @@
+OK: lag, clamp, timeout, recovery, seed, two teams
+OK: camera, lidar, motor, helper, state, legacy, denied imports, recursion
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+STEP 原始长 × 高 × 宽 1000.0 × 1000.0 × 1000.0 mm · 缩放后宽 270.4 mm
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+LINK OK
+C + C++ OK
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+JS + OBJ + JSON and Python OK
+light APPROACH  
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+Python 00:00.4 APPROACH    /  TURN -15 Orange Pi　→　UART3　HB ✓　/　SCAN #4　　 →　　 K230　APPROACH　　 ⇄　　 UART1　在线　　 ⇄　　 ESP32-S3　TURN
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+onnx ONNX 推理 READY  ESP NOT READY
+replay 00:20.3 Orange Pi　→　UART3　HB ✓　/　SCAN #203　　 →　　 K230　APPROACH　　 ⇄　　 UART1　在线　　 ⇄　　 ESP32-S3　TURN
+OK: tabs isolated
+18 30036689
+OK

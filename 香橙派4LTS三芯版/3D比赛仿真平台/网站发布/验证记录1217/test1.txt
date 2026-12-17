@@ -1,0 +1,9 @@
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+JS + OBJ + JSON and Python OK
+light APPROACH  
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+Python 00:00.1 READY  ESP NOT READY Orange Pi　→　UART3　HB ✓　/　SCAN #3　　 →　　 K230　APPROACH　　 ⇄　　 UART1　在线　　 ⇄　　 ESP32-S3　TURN
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+onnx ONNX 推理 READY  ESP NOT READY
+replay 00:21.0 Orange Pi　→　UART3　HB ✓　/　SCAN #210　　 →　　 K230　APPROACH　　 ⇄　　 UART1　在线　　 ⇄　　 ESP32-S3　MOVE
+OK: tabs isolated

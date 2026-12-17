@@ -29,3 +29,32 @@ header{gap:12px;padding:0 16px}header strong{margin-right:12px}#webEngine{color:
 
 #readme{width:680px;max-width:96vw}#readme p{margin:8px 0 12px;font-size:13px}#readme summary{cursor:pointer;padding:12px 0;color:var(--ink)}#readme details{border-top:1px solid var(--line)}#readme code,#readme pre{color:var(--lime);white-space:pre-wrap;overflow-wrap:anywhere}#readme .heading,#config .heading{position:sticky;top:0;background:var(--bg);z-index:2}
 .samples,.kit,.kitintro{display:flex;align-items:center;flex-wrap:wrap;gap:8px}.kitintro{padding:12px 18px 0;justify-content:space-between;color:#bac8d1}.kit{margin-top:12px;align-items:end}.kit label{flex:1;min-width:150px}.kit select{width:100%;display:block;margin-top:5px}.importNote{margin-top:15px;font-size:12px;color:#bdcbd3}#teams small{overflow-wrap:anywhere}#teams input[type=file]{width:100%;max-width:100%}.samples button,#kitHelp{color:var(--lime);font-size:12px}#config{max-width:min(900px,96vw)}#readme .actions{flex-wrap:wrap}#config .actions{position:sticky;bottom:0;background:var(--bg)}#config .err{position:sticky;bottom:55px;background:var(--bg);padding:6px}
+
+#levels,.pathGrid b,.kitView summary{color:var(--lime)}
+#pathsGuide{width:min(680px,96vw)}.pathGrid{display:grid;gap:12px;padding:18px}
+.pathGrid button{display:block;text-align:left;white-space:normal;height:auto;padding:16px;line-height:1.7}
+.pathGrid b{display:block;font-size:15px}.kitView{grid-column:1/-1;background:#101820;padding:10px;border-radius:8px;font-size:12px;line-height:1.7}
+.kitView summary{cursor:pointer}.kitView canvas{width:100%;display:block}.kitView output{display:block;color:#90dafa}.kitView input{max-width:100%}
+@media(max-width:1230px){header{flex-wrap:wrap;height:auto}header button{padding-inline:6px}}
+
+.bench textarea{width:100%;height:176px;padding:10px;color:#dbecff;background:#0a1017;font:13px/1.55 Consolas,monospace;resize:vertical}
+.bench input[type=checkbox]{width:16px;height:16px;vertical-align:middle}.bench select{max-width:100%}.ioGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.bench p{margin:7px 0}.bench button{margin:4px 0}
+
+#tour7{width:min(880px,96vw);color:#eef5fa}
+#tour7 .heading{gap:12px}#tour7 a,.guideNav a{color:var(--lime);font-size:14px}
+#tour7 .actions{position:sticky;bottom:0;background:#121a23;flex-wrap:wrap}
+.sheet7{padding:16px 22px 8px}.sheet7 h2{font-size:21px;margin:10px 0}.sheet7 p{font-size:15px;line-height:1.6;margin:8px 0}
+#guidePic{display:block;width:100%;height:min(44vh,455px);object-fit:contain;background:#0b1118;border-radius:6px}
+#guideCheck{color:#b9ef71}#guideList{max-width:100%;color:#a7daff}
+.guideNav{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#actual7{font-size:11px;color:#8ed8ff;margin:4px 0;line-height:1.4}
+.requirements{font-size:12px;line-height:1.65;border-left:3px solid #81c9ed;background:#142330;padding:8px 10px;margin:6px 0}
+.requirements div{margin:5px 0;color:#d2e9ff}.requirements strong{color:#8ed8ff}
+.needed:before{content:"必填";font-size:10px;color:#ffa69f}
+#config .invalid7{outline:3px solid #ff525b!important;outline-offset:2px;background:#451a24}
+.why7{font-size:13px;line-height:1.55;color:#ffabaf;margin:8px 0;overflow-wrap:anywhere}
+.reality input{width:100%}.reality output{margin:6px 0}.reality label{display:block}
+#config .actions{position:sticky;bottom:0;z-index:3;background:var(--bg)}
+#config {width:min(944px,96vw);max-width:96vw}#config .kitintro{flex-wrap:wrap}
+@media(max-width:560px){.sheet7{padding:10px}.sheet7 p{font-size:14px}#tour7 .actions{gap:5px;padding:8px}#tour7 .actions button{padding:0 8px}#guidePic{height:29vh}}

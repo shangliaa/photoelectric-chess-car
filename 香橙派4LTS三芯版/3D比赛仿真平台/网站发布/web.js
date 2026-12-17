@@ -36,12 +36,16 @@ async function api(op,input={}){
  }finally{if(op==='reset')$('waitEngine').close()}
 }
 function bindWeb(){
+ click('getSDK',()=>download('OPTOMECH-SDK.zip',Uint8Array.from(atob(SDK_DATA),x=>x.charCodeAt(0)),'application/zip'))
  const samples=TEAM_SAMPLES
  for(const b of document.querySelectorAll('[data-sample]'))b.onclick=()=>download(b.dataset.sample,samples[b.dataset.sample],'text/plain;charset=utf-8')
  $('kitHelp').onclick=()=>{$('toTeams').hidden=true;$('readme').showModal()}
  $('toTeams').onclick=()=>{$('readme').close();$('setup').click()}
 
  $('waitEngine').oncancel=e=>e.preventDefault()
+ click('labMode',async()=>{$('pathsGuide').close();await $('setup').onclick();const e=document.querySelector('.bench');e.open=true;e.scrollIntoView({block:'center'})})
+ click('levels',async()=>{await pause();$('pathsGuide').showModal()})
+ for(const [id,target] of [['fastRun','play'],['ownCar','setup'],['guideHelp','manual']])click(id,()=>{$('pathsGuide').close();$(target).click()})
  click('manual',async()=>{await pause();$('toTeams').hidden=false;$('readme').showModal()})
  click('loadExample',async()=>{
   await pause()
@@ -69,4 +73,27 @@ function bindWeb(){
   catch(e){await reset(+$('seed').value,false,[{...base(0),engine:'mix'},base(1)]);throw e}
  })
  $('webEngine').title='切换三端工程和轻量演示，按当前种子重新开始'
+}
+
+function transmit(c,i,v){
+ const opt=c.spec.wire
+ if(!opt||c.spec.engine!=='custom')return
+ let line=c.line??={queue:[],last:-Infinity,out:[0,0],rng:(seed+31*i)>>>0}
+ const now=Math.round(frame.t*1000)
+ line.rng=(Math.imul(1664525,line.rng)+1013904223)>>>0
+ let lost=line.rng/4294967296*100<opt.loss
+ const cmd=v.pwm.map(x=>clamp(x,-60,60))
+ if(!lost)line.queue.push({at:now+opt.lag,cmd})
+ while(line.queue.length&&line.queue[0].at<=now){
+  line.out=line.queue.shift().cmd;line.last=now
+ }
+ const stale=now-line.last>=opt.stop
+ v.pwm=stale?[0,0]:line.out.map(x=>clamp(x,-opt.cap,opt.cap))
+ const state=stale?(line.last===-Infinity?'等待首包':'超时停车'):'执行'
+ v.state=state
+ if(lost||state!==line.state||now%1000===0){
+  const fmt=a=>a.map(x=>x.toFixed(1)).join('/')
+  log('SYS',opt.host+' → '+opt.mcu+' 发送 '+fmt(cmd)+(lost?' 丢包':'')+' · '+state+' '+fmt(v.pwm)+' %',i)
+ }
+ line.state=state
 }

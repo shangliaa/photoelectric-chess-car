@@ -56,7 +56,7 @@ class TMiniPlus:
 
     def __init__(self, port, baud=230400, hex_dump=False):
         import serial
-        self.ser = serial.Serial(port, baud, timeout=0.05)
+        self.ser = serial.Serial(port, baud, timeout=0.05, write_timeout=0.5)
         self.hex_dump = hex_dump
         self._buf = bytearray()
         self._lock = threading.Lock()
@@ -87,10 +87,14 @@ class TMiniPlus:
             if self._thread:
                 self._thread.join(timeout=1.0)
             self.ser.write(CMD_STOP)
-            self.ser.close()
-        except Exception:
-            pass
-        self.mode = 'idle'
+        except OSError:
+            pass  # 拔出后可能无法发送停止指令，仍需释放描述符
+        finally:
+            try:
+                self.ser.close()
+            except OSError:
+                pass
+            self.mode = 'idle'
 
     def latest_scan(self, max_age_s=0.5):
         """返回 (scan, age_s)。scan 为最近一圈点云列表，过期返回 (None, age)。"""
@@ -149,9 +153,11 @@ def _reader_loop(lidar):
                 if lidar.hex_dump:
                     print('RX:', chunk.hex(' '))
                 _consume(lidar)
-        except Exception as e:  # 串口异常不致死，记录后继续
-            lidar.error = str(e)
-            time.sleep(0.1)
+        except Exception as e:
+            # 旧文件描述符无法随 USB 重新枚举恢复，通知上层重建驱动。
+            lidar.error = repr(e)
+            lidar.mode = 'error'
+            return
 
 
 def _consume(lidar):

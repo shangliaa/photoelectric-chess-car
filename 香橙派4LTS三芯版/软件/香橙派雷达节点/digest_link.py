@@ -28,6 +28,11 @@ class DigestLink:
         with self._lock:
             self.frame = (stamp, pose, goal, objects)
 
+    def invalidate(self):
+        """丢弃尚未发送的扫描，保留心跳和递增的序号。"""
+        with self._lock:
+            self.frame = None
+
     def _try_open(self):
         """尝试打开 K230 串口；成功返回 True。失败 1 次/10 秒告警，避免刷屏。"""
         if self.ser is not None:

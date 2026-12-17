@@ -1,0 +1,51 @@
+Web bundle [
+  'CAD-LICENSE.txt 53 KB',
+  'engine.js 134 KB',
+  'index.html 3633 KB',
+  'inference.bin 2913 KB',
+  'LICENSE.txt 57 KB',
+  'match.bin 2260 KB',
+  'numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl 2989 KB',
+  'occt-import-js.js 95 KB',
+  'occt-import-js.wasm 7426 KB',
+  'ort-wasm-simd-threaded.mjs 24 KB',
+  'ort.min.js 48 KB',
+  'pyodide-lock.json 110 KB',
+  'pyodide.asm.js 1226 KB',
+  'pyodide.asm.wasm 9869 KB',
+  'pyodide.js 15 KB',
+  'python_stdlib.zip 2305 KB',
+  'vision.bin 6144 KB',
+  'vision2.bin 4862 KB'
+]
+using deprecated parameters for the initialization function; pass a single object instead
+Rapier flat / V half lengths 0.07249999791383743 0.07712080329656601
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+[
+  'STM32 PWM 300/300 · ENC 0/0 · 输出 30.0/30.0%',
+  'ESP32 PWM 80/80 · ENC 0/0 · 输出 31.4/31.4%',
+  'PWM %'
+]
+encoders moving
+SDK + STM32 / ESP32 OPTOMECH
+比赛仿真
+组合通信
+浏览器 · 轻量
+接入指南
+三端实算
+工程回放
+使用说明
+队伍导入 / 配置
+甲队 · 红方
+00
+平局
+00:00
+00
+乙队 · 白方
+3D   /   自由视角
+3000 × 2000 mm　 ·　网格 100 mm
+02:00.0
+02:00
+
+RESET OK
+OK

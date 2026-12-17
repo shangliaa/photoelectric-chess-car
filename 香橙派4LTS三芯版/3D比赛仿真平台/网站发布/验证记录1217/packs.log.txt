@@ -1,0 +1,27 @@
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+[
+  'STM32 PWM 300/300 · ENC 0/0 · 输出 30.0/30.0%',
+  'ESP32 PWM 80/80 · ENC 0/0 · 输出 31.4/31.4%',
+  'PWM %'
+]
+encoders moving
+SDK + STM32 / ESP32 OPTOMECH
+比赛仿真
+组合通信
+浏览器 · 轻量
+接入指南
+三端实算
+工程回放
+使用说明
+队伍导入 / 配置
+STM32 DEMO
+00
+平局
+00:00
+00
+ESP32 DEMO
+3D   /   自由视角
+3000 × 2000 mm　 ·　网格 100 mm
+02:00.0
+
+RESET OK

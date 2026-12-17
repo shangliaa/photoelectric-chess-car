@@ -1,0 +1,27 @@
+Web bundle [
+  'CAD-LICENSE.txt 53 KB',
+  'engine.js 134 KB',
+  'index.html 3626 KB',
+  'inference.bin 2913 KB',
+  'LICENSE.txt 57 KB',
+  'match.bin 2260 KB',
+  'numpy-2.0.2-cp312-cp312-pyodide_2024_0_wasm32.whl 2989 KB',
+  'occt-import-js.js 95 KB',
+  'occt-import-js.wasm 7426 KB',
+  'ort-wasm-simd-threaded.mjs 24 KB',
+  'ort.min.js 48 KB',
+  'pyodide-lock.json 110 KB',
+  'pyodide.asm.js 1226 KB',
+  'pyodide.asm.wasm 9869 KB',
+  'pyodide.js 15 KB',
+  'python_stdlib.zip 2305 KB',
+  'vision.bin 6144 KB',
+  'vision2.bin 4862 KB'
+]
+using deprecated parameters for the initialization function; pass a single object instead
+Rapier flat / V half lengths 0.07249999791383743 0.07712080329656601
+log [vision] YOLOv8 kmodel 加载完成，类别数=14
+STEP 原始长 × 高 × 宽 1000.0 × 1000.0 × 1000.0 mm · 缩放后宽 270.4 mm
+flat retained
+18 30031320
+OK

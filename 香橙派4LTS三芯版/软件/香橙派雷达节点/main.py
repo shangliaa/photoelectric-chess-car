@@ -39,44 +39,70 @@ def make_wall_mask(walls, tol_mm=None):
     return mask
 
 
+def run_node(digest):
+    # 首次上电可以等待晚接入的雷达。已有扫描后再断线，朝向先验作废。
+    had_scan = False
+    next_warning = 0.0
+    while True:
+        lidar = None
+        try:
+            try:
+                lidar = TMiniPlus(config.LIDAR_PORT, config.LIDAR_BAUD)
+                lidar.start()
+            except OSError as exc:
+                reason = str(exc)
+            else:
+                tracker = None if had_scan else Tracker()
+                opp_det = OpponentDetector()
+                last_scan_ts = last_status = 0.0
+                last_rx = time.monotonic()
+                log.info('雷达已打开 %s，等待新圈', config.LIDAR_PORT)
+                if tracker is None:
+                    log.warning('雷达重连，仅恢复扫描。回到已知发车朝向后重启服务以恢复定位')
+                while True:
+                    scan, stamp = lidar.snapshot()
+                    now = time.monotonic()
+                    if lidar.error:
+                        reason = lidar.error
+                        break
+                    if stamp != last_scan_ts and 0 <= now-stamp <= config.SCAN_TTL:
+                        last_scan_ts = last_rx = stamp
+                        if scan:
+                            had_scan = True
+                            walls = extract_walls(scan)
+                            pose = tracker.update(walls, stamp) if tracker else None
+                            goal = goal_in_car_frame(pose)
+                            objects = opp_det.update(scan, make_wall_mask(walls))
+                            if not lidar.error:
+                                digest.publish(stamp, pose, goal, objects)
+                            if now-last_status >= 1:
+                                log.info('walls=%d pose=%s goal=%s objects=%d age=%.3f',
+                                         len(walls), pose, goal, len(objects), time.monotonic()-stamp)
+                                last_status = now
+                    if now-last_rx >= 3.0:
+                        reason = '连续 3 秒无新圈'
+                        break
+                    time.sleep(0.01)
+        finally:
+            digest.invalidate()
+            if lidar is not None:
+                lidar.stop()
+        now = time.monotonic()
+        if now >= next_warning:
+            log.warning('雷达未就绪 %s，1 秒后重试：%s', config.LIDAR_PORT, reason)
+            next_warning = now + 10
+        time.sleep(1.0)
+
+
 def main():
-    log.info('雷达节点启动（职责：定位+球门+对方车避撞；找子由 K230 视觉负责）')
-
-    lidar = TMiniPlus(config.LIDAR_PORT, config.LIDAR_BAUD)
-    lidar.start()
-
-    opp_det = OpponentDetector()
-
+    log.info('雷达节点启动')
     digest = DigestLink()
-
-    tracker = Tracker()
-    last_scan_ts = 0.0
-    last_status = 0.0
     try:
-        while True:
-            scan, stamp = lidar.snapshot()
-            now = time.monotonic()
-            if not scan or stamp == last_scan_ts or now-stamp > config.SCAN_TTL:
-                if now-last_status > 3:
-                    log.warning('等待新点云 %s', lidar.error or '')
-                    last_status = now
-                time.sleep(0.01)
-                continue
-            last_scan_ts = stamp
-            walls = extract_walls(scan)
-            pose = tracker.update(walls, stamp)
-            goal = goal_in_car_frame(pose)
-            objects = opp_det.update(scan, make_wall_mask(walls))
-            digest.publish(stamp, pose, goal, objects)
-            if now-last_status >= 1:
-                log.info('walls=%d pose=%s goal=%s objects=%d age=%.3f',
-                         len(walls), pose, goal, len(objects), time.monotonic()-stamp)
-                last_status = now
+        run_node(digest)
     except KeyboardInterrupt:
         log.info('用户中断')
     finally:
         digest.close()
-        lidar.stop()
         log.info('已退出，共发送 %d 条摘要', digest.tx_count)
 
 

@@ -1,0 +1,123 @@
+blind 0 noise 0 valid 120 pass 120 max mm/deg [0.832 0.04 ]
+blind 0 noise 8 valid 120 pass 120 max mm/deg [2.38  0.102]
+blind 60 noise 8 valid 119 pass 119 max mm/deg [2.936 0.13 ]
+blind 120 noise 8 valid 89 pass 89 max mm/deg [3.392 0.19 ]
+blind 180 noise 8 valid 25 pass 25 max mm/deg [3.258 0.179]
+blind 240 noise 8 valid 4 pass 4 max mm/deg [1.622 0.115]
+ideal trial -1 82 SEARCH  (-887.8107021922463, -1.017001454724297, 180) (-1168.3107021922463, -1.0170014547242625) 1
+ideal trial 1 82 SEARCH  (887.8107021922463, 1.017001454724415, 0) (1168.3107021922463, 1.017001454724415) 1
+label replay: input, decoded, search size/margin only [903, 903, 855]
+PASS radar, geometry, calibration, serial and decision checks
+PASS ESP32 completion, watchdog and stall checks
+0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 {'pwm': [-24.0, 24.0], 'state': 'NAV_CENTER', 'reason': '', 'pose': (-1320.0, -800.0, 0.0, 1.0), 'odom': (0.0, 0.0, 0.0), 'active': ('TURN', -30, '2001'), 'seq': 7, 'hb': True, 'online': True, 'objects': [], 'target': None, 'pre': None, 'logs': [['ESP', 'ODOM,0.0,0.0,0.0', False], ['OPI', 'SCAN,7,0\nPOSE,-1320,-800,0.0,1.00\nGOAL,271.5,800\nEND,7,2', False]], 'votes': 0, 'attempts': 0, 'boxes': [[120, 90, 150, 135, 0.9, 'red_bing']]}
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+PASS 0 CALIBRATE / HB-only / ESP link lost / encoder stall
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 {'pwm': [-24.0, 24.0], 'state': 'NAV_CENTER', 'reason': '', 'pose': (1320.0, 800.0, 180.0, 1.0), 'odom': (0.0, 0.0, 0.0), 'active': ('TURN', -30, '2001'), 'seq': 7, 'hb': True, 'online': True, 'objects': [], 'target': None, 'pre': None, 'logs': [['ESP', 'ODOM,0.0,0.0,0.0', False], ['OPI', 'SCAN,7,0\nPOSE,1320,800,180.0,1.00\nGOAL,271.5,800\nEND,7,2', False]], 'votes': 0, 'attempts': 0, 'boxes': [[120, 90, 150, 135, 0.9, 'red_bing']]}
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+PASS 1 CALIBRATE / HB-only / ESP link lost / encoder stall
+OK e11937f4963e
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 visible ('MOVE', -65) VERIFY_GOAL 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 clipped ('MOVE', -65) VERIFY_GOAL 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 rear None AVOID 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 visible ('MOVE', -65) VERIFY_GOAL 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 clipped ('MOVE', -65) VERIFY_GOAL 0
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 rear None AVOID 0
+PASS mirrored clipped-target cases
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 False SEARCH  ('TURN', -30, '2001')
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+0 True AVOID  None
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 False SEARCH  ('TURN', -30, '2001')
+[vision] YOLOv8 kmodel 加载完成，类别数=14
+1 True AVOID  None
+PASS wall and obstacle checks
+using deprecated parameters for the initialization function; pass a single object instead
+0 [ [ -1320, -800, 0 ], [ 1320, 800, -180 ] ] [ 0, 0 ]
+10 [ [ 621, -38, -152 ], [ 54, 134, 26 ] ] [ 0, 0 ]
+20 [ [ 24, -359, -176 ], [ -35, -22, -138 ] ] [ 0, 0 ]
+30 [ [ -34, -367, 157 ], [ -397, 31, -123 ] ] [ 0, 0 ]
+40 [ [ 7, 31, 179 ], [ -430, 71, 112 ] ] [ 0, 0 ]
+50 [ [ -71, 108, 179 ], [ -301, -327, 1 ] ] [ 0, 0 ]
+60 [ [ -816, -38, 54 ], [ 899, -68, 156 ] ] [ 4, 15 ]
+70 [ [ 117, -239, -35 ], [ 675, 44, -3 ] ] [ 4, 15 ]
+80 [ [ -874, -186, 160 ], [ -559, -508, -98 ] ] [ 13, 17 ]
+90 [ [ 31, 243, -169 ], [ 1054, -95, 20 ] ] [ 13, 19 ]
+100 [ [ -797, -553, -167 ], [ 263, 533, -27 ] ] [ 14, 19 ]
+110 [ [ -463, -203, -63 ], [ -97, 366, -171 ] ] [ 16, 25 ]
+{
+  online: false,
+  width: 288,
+  max: 2085.807511385088,
+  states: [ 'APPROACH', 'ALIGN', 'PUSH', 'AVOID', 'SEARCH', 'RETREAT' ],
+  errors: [],
+  maxScore: [ 16, 25 ],
+  score: [ 16, 25 ]
+}
+0 [ [ -1320, -800, 0 ], [ 1320, 800, -180 ] ] [ 0, 0 ]
+10 [ [ 621, -39, -151 ], [ 54, 135, 26 ] ] [ 0, 0 ]
+20 [ [ -899, -99, 166 ], [ -436, 2, -112 ] ] [ 5, 0 ]
+30 [ [ 503, -75, 32 ], [ 903, -10, 19 ] ] [ 5, 24 ]
+40 [ [ 486, -99, 45 ], [ 329, 437, -170 ] ] [ 5, 24 ]
+50 [ [ 947, -287, -85 ], [ 487, -368, 42 ] ] [ 5, 24 ]
+60 [ [ -246, 97, -175 ], [ 905, -124, 70 ] ] [ 5, 26 ]
+70 [ [ -363, -354, -134 ], [ 566, 3, -1 ] ] [ 13, 26 ]
+80 [ [ 109, 209, 77 ], [ 432, -714, 38 ] ] [ 20, 29 ]
+90 [ [ -577, -59, -28 ], [ -26, -1, 111 ] ] [ 21, 32 ]
+100 [ [ -1013, -163, 150 ], [ 760, 22, -172 ] ] [ 27, 33 ]
+110 [ [ -451, -84, 12 ], [ 99, 18, -156 ] ] [ 27, 33 ]
+{
+  online: false,
+  width: 144,
+  max: 2333.2101895585934,
+  states: [ 'APPROACH', 'ALIGN', 'PUSH', 'AVOID', 'RETREAT', 'SEARCH' ],
+  errors: [],
+  maxScore: [ 27, 33 ],
+  score: [ 27, 33 ]
+}
+using deprecated parameters for the initialization function; pass a single object instead
+0 [ [ -1320, -800, 0 ], [ 1320, 800, -180 ] ] [ 0, 0 ]
+10 [ [ 23, -316, 119 ], [ 346, 107, -6 ] ] [ 0, 0 ]
+20 [ [ -848, -72, 165 ], [ 2, 51, -117 ] ] [ 6, 3 ]
+30 [ [ -329, 285, 22 ], [ 880, -27, 173 ] ] [ 8, 10 ]
+40 [ [ 288, 9, -154 ], [ -63, 1, -48 ] ] [ 8, 10 ]
+50 [ [ 208, -361, -98 ], [ 869, -86, 165 ] ] [ 8, 13 ]
+60 [ [ -754, -134, 154 ], [ 163, 246, -13 ] ] [ 8, 13 ]
+70 [ [ -398, -58, 37 ], [ -106, 195, 173 ] ] [ 16, 23 ]
+80 [ [ 12, 672, 92 ], [ -434, 595, -61 ] ] [ 16, 23 ]
+90 [ [ 517, 647, -20 ], [ 1041, 76, -18 ] ] [ 16, 26 ]
+100 [ [ 493, 438, 56 ], [ -834, 58, -41 ] ] [ 16, 26 ]
+110 [ [ 399, 35, -178 ], [ -80, 36, -14 ] ] [ 16, 26 ]
+{
+  online: true,
+  width: 288,
+  max: 2452.2977897211304,
+  states: [
+    'READY',       'SEARCH',
+    'LOCK',        'PLAN_PUSH',
+    'APPROACH',    'FACE',
+    'ALIGN',       'PUSH',
+    'VERIFY_GOAL', 'RETREAT',
+    'AVOID',       'BYPASS',
+    'NAV_CENTER'
+  ],
+  errors: [ 'ESP NOT READY' ],
+  maxScore: [ 16, 26 ],
+  score: [ 16, 26 ]
+}
+0

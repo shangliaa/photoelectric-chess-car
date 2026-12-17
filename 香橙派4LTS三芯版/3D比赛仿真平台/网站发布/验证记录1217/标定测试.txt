@@ -1,0 +1,11 @@
+using deprecated parameters for the initialization function; pass a single object instead
+{ cmd: {}, mm: 381, degrees: 0, encoder: 387 }
+{ cmd: { slip: 10 }, mm: 343, degrees: 0, encoder: 387 }
+{ cmd: { lag: 200 }, mm: 317, degrees: 0, encoder: 322 }
+{
+  cmd: { trim: 10 },
+  mm: 395,
+  degrees: 14.44986747720236,
+  encoder: 387
+}
+PASS sensor projection / lidar offset / motor lag / slip / right gain

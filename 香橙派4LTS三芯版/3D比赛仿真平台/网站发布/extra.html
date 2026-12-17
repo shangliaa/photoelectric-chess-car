@@ -1,19 +1,42 @@
 <dialog id="waitEngine"></dialog>
 <dialog id="readme"><div class="heading">使用说明　/　队伍接入<span class="spacer"></span><button data-close aria-label="关闭说明">✕</button></div>
-<section>
+<section><div class="guideNav"><button class="open7 primary">新手图解 · 跟着做</button><a href="./OPTOMECH-guide.pdf" download>下载 PDF 说明书</a></div>
 <b>01　直接试跑</b>
 <p>无需上传。甲队默认使用本工程 W288 浅 V 推板、差速底盘与香橙派 / K230 / ESP32-S3 算法，乙队按种子随机选策略。首次实算约下载 17 MB。浏览器需支持 WebGL 2。点「开始比赛」或单步 100 ms，在「组合通信」看报文。开局前可拖动棋子，滚轮缩放，左键旋转。固定种子便于对比。</p>
 <div class="samples"><button data-sample="team.json">硬件 JSON ↓</button><button data-sample="drive.js">策略 JS ↓</button><button data-sample="drive.py">策略 Python ↓</button><button data-sample="car.obj">整车 OBJ ↓</button></div>
-<p>点「队伍导入」选甲或乙，多选一个 JSON、一份策略和一个模型，或打成 ZIP，点「应用并重新布阵」。只替换需要的部分，留空沿用当前队伍。「恢复默认」后应用可清空本队导入。文件在浏览器内处理，刷新即清除。请只选可信文件，单文件 ≤ 32 MB，合计 ≤ 40 MB。</p>
-<details open><summary>02　硬件配置 · 通用双轮差速</summary>
+<p>点「队伍导入」选甲或乙，多选一个 JSON、一份策略和一个模型，Python 多模块视作一份策略，或打成 ZIP，点「应用并重新布阵」。只替换需要的部分，留空沿用当前队伍。「恢复默认」后应用可清空本队导入。文件在浏览器内处理，刷新即清除。请只选可信文件，单文件 ≤ 32 MB，合计 ≤ 40 MB。</p>
+<details open><summary>C / C++ 工程 · 本机编译，网页运行</summary>
+<p>解压后选 demo-c.wasm 或 demo-cpp.wasm 直接导入。自编策略请包含 robot.h，实现 decide()，每帧调用 motor(左,右)。仅支持独立算法，无完整 HAL 和操作系统。单模块 ≤ 1 MB。</p>
+<button id="getSDK">下载 SDK · C / C++ / STM32 / ESP32 ↓</button>
+<p><b>下位机接口实验</b>　分别导入 stm32.wasm、esp32.wasm。工程联调中填编码轮径和每圈计数，SYS 每 0.5 秒显示 PWM、ENC 与实际下发百分比。STM32 支持部分 HAL 定时器、GPIO、计数接口；ESP32 支持部分 Arduino LEDC 和方向接口。100 ms 回调，不模拟真实中断、电气波形或固件。详见包内 README。</p><pre>python -m pip install ziglang==0.14.1
+python build.py main.cpp</pre><p>C 改用 main.c。上传生成的 drive.wasm，不能和另一份策略混选。请勿直接导入 SDK 压缩包。</p></details>
+<details open><summary>Python 工程 · 两个文件一起选</summary>
+<p>下载下方两个文件，多选或打包 ZIP，在队伍配置导入。main.py 定义 decide(obs)，用 from aim import turn 引入辅助函数。每队最多 16 个不同名模块，每个 32 KB。仅支持条件、赋值、数值运算与函数调用，无任意库、循环及类。编辑器只展示入口，修改辅助模块请重选整组文件。</p>
+<div class="samples"><button data-sample="main.py">main.py ↓</button><button data-sample="aim.py">aim.py ↓</button></div>
+<p>from robot import …　camera() 可见棋子，lidar() 360 距离，pose() 位姿，goal() 得分区，millis() 毫秒。return motor(左,右) 输出百分比。read("键") 默认 0，write("键",数值) 跨帧保存，复位清除。</p></details><details open><summary>02　硬件配置 · 通用双轮差速</summary>
 <p>按实车填写或先选预设再微调。电机驱动接收左右轮百分比，轮距控制转向，轮速影响行程。预设为示例，实际请测量。导出硬件会保存当前表单值，导入的 JSON 在应用时覆盖同名项。</p>
 <p><code>mass</code> 质量 0.2–2.499 kg　<code>track</code> 两驱动轮中心距 60–260 mm　<code>speed</code> 满速 150–2200 mm/s　<code>length</code> 含板车长 190–300 mm　<code>body</code> 底盘宽 90–300 mm　<code>width</code> 推板 144 或 288 mm。</p>
 <p>特殊减速比可删除 speed，改填以下两项，按 π × 轮径(mm) × 负载轮端转速(rpm) ÷ 60 换算。编码器、相机和雷达为虚拟接口。串口丢包和延迟在实验区调节。暂不模拟麦轮、舵机转向和自定义驱动电路。</p>
 <pre>{"name":"试验车","wheelDiameter":65,"wheelRPM":240}</pre></details>
 <details><summary>03　代码接口 · 每 100 ms 调用 decide(obs)</summary>
 <p>下载 JS 或 Python 其一，改写后上传即可自动切换到导入策略。返回 [左轮, 右轮]，范围 ±60%，正数前进。示例仅追踪可见棋子。obs 包含 pose [x,y,航向°]、goal [x,y]、time 秒、scan 顺时针 360 个距离、pieces 可见棋子、boxes 投影框和 opponent。坐标单位 mm，向东 0°，逆时针为正。</p>
-<p>限 32 KB。JS 为受限 ES5，Python 仅单函数、下标、条件、算术与白名单数学函数。无跨帧存储，不能导入库或运行整套固件。自定义轮速直接驱动车轮，测试三端通信请选工程控制器。</p></details>
+<p>限 32 KB。JS 为受限 ES5，普通单文件 Python 仅单函数、下标、条件、算术与白名单数学函数。普通单文件无跨帧存储，不能导入库或运行整套固件。自定义轮速直接驱动车轮，测试三端通信请选工程控制器。</p></details>
 <details><summary>04　整车外观与视觉推理</summary>
-<p>GLB、内嵌资源 GLTF、OBJ 或 STL，+X 朝前、+Y 朝上，沿 X 自动缩放到车长。示例 OBJ 是简单车体。外观网格不改变碰撞体，尺寸请同步填入硬件。甲队工程控制器可单独导入 ONNX，输入 [1,3,320,320]、输出 [1,18,2100]，14 类顺序同工程。不可与轮速脚本混选。</p></details>
+<p>STEP / STP、GLB、内嵌资源 GLTF、OBJ 或 STL，+X 朝前、+Y 朝上，沿 X 自动缩放到车长。示例 OBJ 是简单车体。STEP 按需加载 <a href="./CAD-LICENSE.txt" target="_blank">OCCT 许可</a>。展开三维装配可预览和调整方向。外观网格不改变碰撞体，尺寸请同步填入硬件。甲队工程控制器可单独导入 ONNX，输入 [1,3,320,320]、输出 [1,18,2100]，14 类顺序同工程。不可与轮速脚本混选。</p></details>
 <details><summary>05　复盘与模式切换</summary><p>工程回放从样例 2615 的第 20 秒开始，复位退出。轻量模式使用近似策略。顶部切换控制器会重新开局，已导入队伍可在配置中单独切换控制器。虚拟标定和仿真结果仅供对比，实车仍需标定。</p></details>
 </section><div class="actions"><a href="./LICENSE.txt" target="_blank" rel="noopener">第三方许可</a><span class="spacer"></span><button id="toTeams" class="primary">队伍导入</button><button data-close>返回</button></div></dialog>
+<dialog id="pathsGuide"><div class="heading">选择接入方式<span class="spacer"></span><button data-close>关闭</button></div>
+<section class="pathGrid"><button class="open7"><b>第一次来？打开红框图解</b>查看逐步实拍和成功标志，下载 PDF。</button><button id="fastRun"><b>01　快速体验</b>使用当前阵容开始或继续比赛。首次默认 W288 对随机对手。</button>
+<button id="ownCar"><b>02　自定义车辆</b>按实测参数搭建差速车，检查俯视图，导入 STL、OBJ 或策略。</button>
+<button id="labMode"><b>03　工程联调</b>导入 C/C++ 编译件、编辑 JS / Python，模拟上位机发令、下位机限幅与通信故障。</button><button id="guideHelp"><b>模板与接口</b>下载示例，查看模型朝向、脚本限制和视觉输入规格。</button></section></dialog>
+
+<dialog id="tour7">
+ <div class="heading"><b>新手指引</b><span class="spacer"></span><a href="./OPTOMECH-guide.pdf" download>下载 PDF</a><button data-close aria-label="关闭新手指引">跳过 ×</button></div>
+ <div class="sheet7">
+ <select id="guideList" aria-label="说明书章节"></select>
+ <h2 id="guideChapter">从第一局开始</h2>
+ <img id="guidePic" alt="操作示意">
+ <p id="guideAction">正在读取实拍图解…</p><p id="guideCheck"></p>
+ </div>
+ <div class="actions"><button id="try7">去配置车辆</button><span class="spacer"></span><button id="prev7" disabled>上一步</button><button id="next7" class="primary">下一步 →</button></div>
+</dialog>
