@@ -1,0 +1,32 @@
+const {open,snap,txt,ROOT}=require('./common.cjs')
+const DEMO=ROOT+'/3D比赛仿真平台/仿真平台教学演示'
+;(async()=>{
+ const {p,home,close}=await open()
+ try{
+  await p.goto(home);await p.waitForSelector('#loading',{state:'hidden'});await p.waitForTimeout(600)
+  await p.click('#setup');await p.waitForTimeout(500)
+  await p.click('#default0');await p.waitForTimeout(300)
+  const req=p.locator('#teams article').first().locator('.requirements')
+  await req.locator('select').selectOption({index:3});await p.waitForTimeout(250)
+  await req.scrollIntoViewIfNeeded();await p.waitForTimeout(250)
+  await p.setInputFiles('#team0',DEMO+'/04-视觉模型/best.onnx');await p.waitForTimeout(600)
+  console.log('onnx files=',await txt(p,'#info0'),'| hint=',await req.locator('div').innerText(),'| engine=',await p.inputValue('#engine0'),'| det=',await p.inputValue('#det'))
+  await snap(p,'onnx',['.requirements','#team0','#info0'],'.requirements')
+  await p.selectOption('#det','onnx');await p.waitForTimeout(300)
+  await p.locator('#params').scrollIntoViewIfNeeded();await p.waitForTimeout(350)
+  await snap(p,'onnx_det',['#params','#det','#cal'],'#params')
+  await p.locator('#form .primary').click()
+  await p.waitForFunction(()=>!document.querySelector('#config').open||document.querySelector('#config .err'),null,{timeout:180000})
+  if(await p.isVisible('#config .err'))throw Error(await txt(p,'#config .err'))
+  await p.waitForSelector('#config',{state:'hidden',timeout:180000});await p.waitForTimeout(600)
+  console.log('applied det=',await p.inputValue('#det'),'driver=',await txt(p,'#driver'),'engine=',await txt(p,'#engine'))
+  await p.click('#step')
+  await p.waitForFunction(()=>document.querySelector('#elapsed').textContent==='00:00.1'||document.querySelector('#toast').textContent!=='',null,{timeout:60000})
+  await p.waitForTimeout(1200)
+  console.log('step elapsed=',await txt(p,'#elapsed'),'toast=',await txt(p,'#toast'),'log=',(await p.locator('#log').innerText()).slice(0,500))
+  await snap(p,'onnx_step',['#feed','#monitor','aside','#log'],'#monitor')
+  // 额外再单步一次让检测框更稳定
+  await p.click('#step');await p.waitForTimeout(800)
+  await snap(p,'onnx_step2',['#feed','#monitor','aside','#log'],'#monitor')
+ }finally{await close()}
+})().catch(e=>{console.error(e);process.exit(1)})
