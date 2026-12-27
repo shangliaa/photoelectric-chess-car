@@ -18,8 +18,14 @@ description: 维护光电象棋车 3D 比赛仿真。修改三端控制、通信
 
 1. 项目根运行 python -B 软件/工具/regression.py。切入 3D比赛仿真平台，运行 python -B sync.py --verify。依赖缺失用 npm ci 和 requirements.txt，临时文件优先 E 盘。检查源码摘要和返回码，发现失败修复后重测。
 2. 涉及界面、通信或模型时检查本机与 file 两种入口。用 python -B server.py --quiet --port 18762 启动独立测试服务，依次运行 node tests/view.cjs、node tests/import.cjs。用 node tests/replay.cjs 核对存档与批量。浏览器测试默认 Windows 本机 Chrome，其他系统调整可执行路径。若全部参数与控制逻辑已变，保留旧档，node tests/match.cjs --online --save 可重生成工程样本，复核分数后更新断言和证据。
-3. 检查工程红白镜像、原配置 CALIBRATE、虚拟 H、仅心跳、断串口、遮挡、轮速限幅、随机不重叠、压线与叠放、终场和加赛。验证范围和未测项据实记录。更新总览、操作说明和对应技能，保持 .agents 与 .trae 两份相同。仅 PC 文件变化无需烧录，板端变化另补上传清单。论文只引用有记录的结果。
+3. 检查工程红白镜像、原配置 CALIBRATE、虚拟 H、仅心跳、断串口、遮挡、轮速限幅、随机不重叠、压线与叠放、终场和加赛。验证范围和未测项据实记录。更新总览、操作说明和对应技能，保持 .agents 与 .trae 两份相同。仅 PC 文件变化无需烧录，板端变化另补上传清单。
 
 ## 公网版同步
 
 网页发布目录为 3D比赛仿真平台/网站发布。默认甲队 W288 三端工程，乙队随机。检查 build.cjs 的源文件替换、team-tools.js、samples.cjs 与 extra.html 说明一致，运行 node build.cjs、node test.cjs、python -B archive.py。保留旧包，按 release.json 核对变更。公开发布时仅上传 dist 中的运行资源，重部署后用 python -B verify_public.py https://shangliyuqian-optomech-chess-car.ms.show/ 核对匿名下载，记录提交与测试范围。切勿包含访客队伍文件或凭据。
+
+## 2026-12-26 接手要点
+
+W288 Vision 负责实拍审核和训练，OPTOMECH 负责比赛模拟。甲队工程控制器可对虚拟相机画面运行 v4 ONNX。几何投影、ONNX 和板端 Kmodel 的结果分开报告。12 场固定布局对照使用几何框，回放瞬时比分不等于终场得分。仅更新说明文字时无需重建引擎或烧录。
+
+后续状态以[项目进度全览与规划](../../../项目进度全览与规划.md)中最新带日期记录为准。
